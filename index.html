@@ -258,15 +258,23 @@
       opacity: 1;
     }
 
-    /* Botão Pular Prólogo fixo no topo direito (z-index: 10005, touch-action: manipulation) */
-    #btn-skip-intro {
+    /* Controles do Prólogo fixos no topo direito (Som + Pular Prólogo) */
+    #intro-top-controls {
       position: fixed;
       top: 16px;
       right: 16px;
       z-index: 10005;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #btn-prologue-sound,
+    #btn-skip-intro {
+      position: static;
       touch-action: manipulation;
       min-height: 44px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 12px;
       background: rgba(11, 14, 20, 0.84);
       backdrop-filter: blur(8px);
@@ -284,15 +292,16 @@
       transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
 
+    #btn-prologue-sound:hover,
     #btn-skip-intro:hover {
       border-color: #f3d27a;
       background: rgba(24, 32, 48, 0.95);
     }
 
+    #btn-prologue-sound:active,
     #btn-skip-intro:active {
       transform: scale(0.97);
     }
-
     /* Indicador discreto de interação 3D no topo esquerdo */
     #intro-orbit-hint {
       position: fixed;
@@ -843,20 +852,18 @@
       <span>Mova o cursor para orbitar a Esfera Armilar 3D</span>
     </div>
 
-    <!-- Botão de Som do Prólogo no Topo Esquerdo -->
-    <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)"
-      style="position: fixed; top: 16px; left: 16px; z-index: 10005; touch-action: manipulation;"
-      class="px-3.5 py-2 rounded-full border border-brass/50 bg-obsidian/85 text-brasslight font-mono text-xs flex items-center gap-1.5 shadow-lg backdrop-blur-md cursor-pointer">
-      <span id="prologue-sound-icon">🔇</span>
-      <span id="prologue-sound-text">Ativar Som</span>
-    </button>
+    <!-- Controles do Prólogo Fixos no Topo Direito -->
+    <div id="intro-top-controls">
+      <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)">
+        <span id="prologue-sound-icon">🔇</span>
+        <span id="prologue-sound-text">Ativar Som</span>
+      </button>
 
-    <!-- Botão Pular Prólogo no Topo Direito -->
-    <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)"
-      style="position: fixed; top: 16px; right: 16px; z-index: 10005; touch-action: manipulation;">
-      <span>Pular Prólogo</span>
-      <span>⏭</span>
-    </button>
+      <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)">
+        <span>Pular Prólogo</span>
+        <span>⏭</span>
+      </button>
+    </div>
     <!-- Card de Vidro Obsidiana Escuro (Ato II — Pausado para Leitura Confortável) -->
     <div id="intro-stage-container">
       <div id="intro-epigraph-card">
