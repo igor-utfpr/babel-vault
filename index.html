@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS & Three.js r128 -->
+  <!-- Tailwind CSS, Three.js r128 & Howler.js 2.2.4 -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -257,15 +258,23 @@
       opacity: 1;
     }
 
-    /* Botão Pular Prólogo fixo no topo direito (z-index: 10005, touch-action: manipulation) */
-    #btn-skip-intro {
+    /* Controles do Prólogo fixos no topo direito (Som + Pular Prólogo) */
+    #intro-top-controls {
       position: fixed;
       top: 16px;
       right: 16px;
       z-index: 10005;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #btn-prologue-sound,
+    #btn-skip-intro {
+      position: static;
       touch-action: manipulation;
       min-height: 44px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 12px;
       background: rgba(11, 14, 20, 0.84);
       backdrop-filter: blur(8px);
@@ -283,15 +292,16 @@
       transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
 
+    #btn-prologue-sound:hover,
     #btn-skip-intro:hover {
       border-color: #f3d27a;
       background: rgba(24, 32, 48, 0.95);
     }
 
+    #btn-prologue-sound:active,
     #btn-skip-intro:active {
       transform: scale(0.97);
     }
-
     /* Indicador discreto de interação 3D no topo esquerdo */
     #intro-orbit-hint {
       position: fixed;
@@ -842,20 +852,18 @@
       <span>Mova o cursor para orbitar a Esfera Armilar 3D</span>
     </div>
 
-    <!-- Botão de Som do Prólogo no Topo Esquerdo -->
-    <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)"
-      style="position: fixed; top: 16px; left: 16px; z-index: 10005; touch-action: manipulation;"
-      class="px-3.5 py-2 rounded-full border border-brass/50 bg-obsidian/85 text-brasslight font-mono text-xs flex items-center gap-1.5 shadow-lg backdrop-blur-md cursor-pointer">
-      <span id="prologue-sound-icon">🔇</span>
-      <span id="prologue-sound-text">Ativar Som</span>
-    </button>
+    <!-- Controles do Prólogo Fixos no Topo Direito -->
+    <div id="intro-top-controls">
+      <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)">
+        <span id="prologue-sound-icon">🔇</span>
+        <span id="prologue-sound-text">Ativar Som</span>
+      </button>
 
-    <!-- Botão Pular Prólogo no Topo Direito -->
-    <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)"
-      style="position: fixed; top: 16px; right: 16px; z-index: 10005; touch-action: manipulation;">
-      <span>Pular Prólogo</span>
-      <span>⏭</span>
-    </button>
+      <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)">
+        <span>Pular Prólogo</span>
+        <span>⏭</span>
+      </button>
+    </div>
     <!-- Card de Vidro Obsidiana Escuro (Ato II — Pausado para Leitura Confortável) -->
     <div id="intro-stage-container">
       <div id="intro-epigraph-card">
@@ -1052,53 +1060,120 @@
           </p>
         </div>
 
-        <!-- Cards das 5 Câmaras / Selos -->
-        <div class="stagger-item stagger-delay-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 mb-7 text-left">
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE I • FÁCIL</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-emeraldseal/15 text-emeraldseal border border-emeraldseal/30">1 acerto</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Câmara da Ampulheta</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Princípio Fundamental da Contagem • 20 questões</p>
-          </div>
+       <!-- Cards das 5 Câmaras / Selos (Grade Simétrica Nivelada) -->
+<div class="stagger-item stagger-delay-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-7 text-left items-stretch">
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE II • BÁSICO</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-cyanbio/15 text-cyanbio border border-cyanbio/30">2 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Galeria dos Pêndulos</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Permutação Simples e com Repetição • 20 questões</p>
-          </div>
+  <!-- FASE I -->
+  <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/30 hover:border-emeraldseal/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE I</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emeraldseal/15 text-emeraldseal border border-emeraldseal/35 whitespace-nowrap shrink-0">
+          1 acerto
+        </span>
+      </div>
+      <h3 class="font-display text-[13px] font-bold text-parchment leading-snug min-h-[2.35rem] flex items-center mb-1.5">
+        Câmara da Ampulheta
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Princípio Fundamental da Contagem
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between gap-1.5">
+      <span class="text-[11px] font-semibold text-emeraldseal whitespace-nowrap">Fácil</span>
+      <span class="font-mono text-[10px] text-parchment/55 whitespace-nowrap">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE III • INTERM.</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-brass/20 text-brasslight border border-brass/35">2 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Salão das Engrenagens</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Arranjo Simples • 20 questões</p>
-          </div>
+  <!-- FASE II -->
+  <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/30 hover:border-cyanbio/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE II</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyanbio/15 text-cyanbio border border-cyanbio/35 whitespace-nowrap shrink-0">
+          2 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-[13px] font-bold text-parchment leading-snug min-h-[2.35rem] flex items-center mb-1.5">
+        Galeria dos Pêndulos
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Permutação Simples e com Repetição
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between gap-1.5">
+      <span class="text-[11px] font-semibold text-cyanbio whitespace-nowrap">Básico</span>
+      <span class="font-mono text-[10px] text-parchment/55 whitespace-nowrap">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE IV • AVANÇADO</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">3 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Cúpula Celestial</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Combinação Simples • 20 questões</p>
-          </div>
+  <!-- FASE III -->
+  <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/30 hover:border-brasslight/60 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE III</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brass/20 text-brasslight border border-brass/40 whitespace-nowrap shrink-0">
+          2 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-[13px] font-bold text-parchment leading-snug min-h-[2.35rem] flex items-center mb-1.5">
+        Salão das Engrenagens
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Arranjo Simples
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between gap-1.5">
+      <span class="text-[11px] font-semibold text-brasslight whitespace-nowrap">Intermediário</span>
+      <span class="font-mono text-[10px] text-parchment/55 whitespace-nowrap">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25 sm:col-span-2 lg:col-span-1">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE V • DIFÍCIL</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-crimsonalert/20 text-crimsonalert border border-crimsonalert/30">4 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Santuário do Astrolábio</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Integração e Restrições Avançadas • 20 questões</p>
-          </div>
-        </div>
+  <!-- FASE IV -->
+  <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/30 hover:border-purple-400/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE IV</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/35 whitespace-nowrap shrink-0">
+          3 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-[13px] font-bold text-parchment leading-snug min-h-[2.35rem] flex items-center mb-1.5">
+        Cúpula Celestial
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Combinação Simples
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between gap-1.5">
+      <span class="text-[11px] font-semibold text-purple-300 whitespace-nowrap">Avançado</span>
+      <span class="font-mono text-[10px] text-parchment/55 whitespace-nowrap">20 questões</span>
+    </div>
+  </div>
+
+  <!-- FASE V -->
+  <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/30 hover:border-crimsonalert/55 transition-colors flex flex-col justify-between h-full sm:col-span-2 lg:col-span-1">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE V</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-crimsonalert/20 text-crimsonalert border border-crimsonalert/35 whitespace-nowrap shrink-0">
+          4 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-[13px] font-bold text-parchment leading-snug min-h-[2.35rem] flex items-center mb-1.5">
+        Santuário do Astrolábio
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Integração e Restrições Avançadas
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between gap-1.5">
+      <span class="text-[11px] font-semibold text-crimsonalert whitespace-nowrap">Difícil</span>
+      <span class="font-mono text-[10px] text-parchment/55 whitespace-nowrap">20 questões</span>
+    </div>
+  </div>
+
+</div>
 
         <!-- Regras Rápidas -->
         <div class="stagger-item stagger-delay-4 flex flex-wrap items-center justify-center gap-3 sm:gap-7 text-xs text-parchment/80 mb-7 font-mono">
@@ -2530,13 +2605,13 @@
       }
     };
 
-    /* ==========================================================================
-       3. MOTOR SONORO — PRÓLOGO/MENU (MP3) + CÂMARAS CRESCENTES (MP3/SYNTH)
+   /* ==========================================================================
+       3. MOTOR SONORO — 100% ARQUIVOS MP3 VIA HOWLER.JS (SEM WEB AUDIO SYNTH)
        ========================================================================== */
     const SoundEngine = {
       ARQUIVOS_MP3: {
-        musicaMenu: "./audio/suspense.mp3",
-        musicaCamaras: "./audio/camaras.mp3",
+        musicaMenu: "./audio/suspense.mp3",     // Toca no Prólogo e Menu Principal
+        musicaCamaras: "./audio/camaras.mp3",   // Toca nas Câmaras I a V (volume crescente)
         efeitos: {
           abertura: "./audio/abertura.mp3",
           clique: "./audio/clique.mp3",
@@ -2548,102 +2623,25 @@
         }
       },
 
+      // Escala progressiva de volume: sobe a cada avanço de câmara
       CHAMBER_VOLUMES: {
-        0: 0.52,
-        1: 0.28,
-        2: 0.42,
-        3: 0.56,
-        4: 0.72,
-        5: 0.88
+        0: 0.52, // Prólogo e Menu Principal
+        1: 0.28, // Câmara I
+        2: 0.42, // Câmara II
+        3: 0.56, // Câmara III
+        4: 0.72, // Câmara IV
+        5: 0.88  // Câmara V
       },
 
-      ctx: null,
-      compressor: null,
-      masterGain: null,
-      reverbNode: null,
-      noiseBuffer: null,
       muted: false,
       musicPlaying: false,
       currentIntensity: 0,
-      musicInterval: null,
-      tickInterval: null,
-      arpInterval: null,
-      tickStep: 0,
-      arpStep: 0,
-      droneNodes: null,
       howlerReady: false,
       bgmTracks: {},
       bgmFailed: {},
       activeTrackKey: null,
       sfxTracks: {},
       sfxFailed: {},
-
-      DARK_PROFILES: {
-        0: {
-          mode: "menu_theme",
-          droneFreq: 73.42, fifthFreq: 110.00, subFreq: 36.71,
-          filter: 240, droneGain: 0.048, subGain: 0.045,
-          chordMs: 5850, cutoff: 1250, chordGain: 0.062,
-          tickMs: 366, arpMs: 1463,
-          arpNotes: [440.00, 466.16, 392.00, 349.23, 329.63, 293.66, 220.00, 293.66],
-          chords: [
-            [146.83, 220.00, 293.66, 349.23],
-            [116.54, 174.61, 233.08, 293.66],
-            [98.00, 146.83, 196.00, 233.08],
-            [110.00, 164.81, 220.00, 277.18]
-          ]
-        },
-        1: {
-          mode: "chamber_box",
-          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
-          filter: 185, droneGain: 0.036, subGain: 0.032,
-          chordMs: 4600, cutoff: 640, chordGain: 0.034,
-          tickMs: 1000, tickFreq: 115, tickVol: 0.028,
-          arpMs: 920, arpGain: 0.032,
-          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
-          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
-        },
-        2: {
-          mode: "chamber_box",
-          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
-          filter: 225, droneGain: 0.048, subGain: 0.042,
-          chordMs: 4100, cutoff: 780, chordGain: 0.044,
-          tickMs: 780, tickFreq: 124, tickVol: 0.036,
-          arpMs: 820, arpGain: 0.044,
-          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
-          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
-        },
-        3: {
-          mode: "chamber_box",
-          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
-          filter: 275, droneGain: 0.060, subGain: 0.052,
-          chordMs: 3600, cutoff: 960, chordGain: 0.054,
-          tickMs: 640, tickFreq: 134, tickVol: 0.045,
-          arpMs: 720, arpGain: 0.056,
-          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
-          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
-        },
-        4: {
-          mode: "chamber_box",
-          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
-          filter: 340, droneGain: 0.072, subGain: 0.062,
-          chordMs: 3100, cutoff: 1180, chordGain: 0.064,
-          tickMs: 520, tickFreq: 146, tickVol: 0.054,
-          arpMs: 620, arpGain: 0.068,
-          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
-          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
-        },
-        5: {
-          mode: "chamber_box",
-          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
-          filter: 420, droneGain: 0.085, subGain: 0.072,
-          chordMs: 2700, cutoff: 1450, chordGain: 0.075,
-          tickMs: 420, tickFreq: 160, tickVol: 0.064,
-          arpMs: 520, arpGain: 0.080,
-          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
-          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
-        }
-      },
 
       initHowler() {
         if (this.howlerReady || typeof Howl === "undefined") return;
@@ -2662,6 +2660,9 @@
               if (expectedKey === key && this.activeTrackKey !== key) {
                 this.setChamberIntensity(this.currentIntensity);
               }
+            },
+            onplay: () => {
+              this.updateSoundLabels();
             },
             onplayerror: () => {
               track.once("unlock", () => {
@@ -2703,55 +2704,25 @@
 
       init() {
         this.initHowler();
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-              this.ctx = new AudioCtx();
-              const now = this.ctx.currentTime;
+        if (typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "suspended") {
+          Howler.ctx.resume().catch(() => {});
+        }
+      },
 
-              this.compressor = this.ctx.createDynamicsCompressor();
-              this.compressor.threshold.setValueAtTime(-14, now);
-              this.compressor.knee.setValueAtTime(16, now);
-              this.compressor.ratio.setValueAtTime(8, now);
-              this.compressor.attack.setValueAtTime(0.005, now);
-              this.compressor.release.setValueAtTime(0.24, now);
+      isAudioUnlocked() {
+        return typeof Howler !== "undefined" && Boolean(Howler.ctx && Howler.ctx.state === "running");
+      },
 
-              this.masterGain = this.ctx.createGain();
-              this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.92, now);
-
-              this.compressor.connect(this.masterGain);
-              this.masterGain.connect(this.ctx.destination);
-
-              const noiseLen = Math.floor(this.ctx.sampleRate * 0.5);
-              this.noiseBuffer = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
-              const nData = this.noiseBuffer.getChannelData(0);
-              for (let i = 0; i < noiseLen; i++) {
-                nData[i] = Math.random() * 2 - 1;
-              }
-
-              const len = Math.floor(this.ctx.sampleRate * 3.0);
-              const impulse = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
-              for (let ch = 0; ch < 2; ch++) {
-                const data = impulse.getChannelData(ch);
-                for (let i = 0; i < len; i++) {
-                  const fadeIn = Math.min(1, i / (this.ctx.sampleRate * 0.03));
-                  data[i] = fadeIn * (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-                }
-              }
-              this.reverbNode = this.ctx.createConvolver();
-              this.reverbNode.buffer = impulse;
-
-              const wetGain = this.ctx.createGain();
-              wetGain.gain.setValueAtTime(0.42, now);
-              this.reverbNode.connect(wetGain);
-              wetGain.connect(this.compressor);
-            }
-          }
-          if (this.ctx && this.ctx.state === "suspended") {
-            this.ctx.resume().catch(() => {});
-          }
-        } catch (e) {}
+      playMp3Sfx(key) {
+        if (this.muted) return false;
+        this.init();
+        const track = this.sfxTracks[key];
+        if (track && !this.sfxFailed[key] && track.state() === "loaded") {
+          track.mute(false);
+          track.play();
+          return true;
+        }
+        return false;
       },
 
       isAudioUnlocked() {
@@ -2819,9 +2790,6 @@
         this.muted = !this.muted;
         this.updateSoundLabels();
 
-        if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.04);
-        }
         Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(this.muted); });
         Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(this.muted); });
 
@@ -2838,40 +2806,10 @@
           if (this.muted) {
             this.muted = false;
             this.updateSoundLabels();
-            if (this.masterGain && this.ctx) {
-              this.masterGain.gain.setTargetAtTime(0.92, this.ctx.currentTime, 0.04);
-            }
             Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(false); });
             Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(false); });
           }
           this.startMusic();
-        }
-      },
-
-      clearMusicTimers() {
-        if (this.musicInterval) { clearInterval(this.musicInterval); this.musicInterval = null; }
-        if (this.tickInterval) { clearInterval(this.tickInterval); this.tickInterval = null; }
-        if (this.arpInterval) { clearInterval(this.arpInterval); this.arpInterval = null; }
-      },
-
-      stopSynthDrone() {
-        this.clearMusicTimers();
-        if (this.droneNodes && this.ctx) {
-          try {
-            const now = this.ctx.currentTime;
-            this.droneNodes.gain.gain.setTargetAtTime(0.00001, now, 0.25);
-            this.droneNodes.subGain.gain.setTargetAtTime(0.00001, now, 0.25);
-            const old = this.droneNodes;
-            this.droneNodes = null;
-            setTimeout(() => {
-              try {
-                old.osc1?.stop();
-                old.osc2?.stop();
-                old.subOsc?.stop();
-                old.lfo?.stop();
-              } catch (e) {}
-            }, 500);
-          } catch (e) {}
         }
       },
 
@@ -2881,11 +2819,12 @@
         this.currentIntensity = level;
 
         if (!this.musicPlaying || this.muted) return;
+        this.init();
 
-        const resolved = this.resolveBgmTrack(level);
+        const targetKey = level === 0 ? "menu" : "camaras";
         const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.52;
 
-        if (this.activeTrackKey && (!resolved || this.activeTrackKey !== resolved.key)) {
+        if (this.activeTrackKey && this.activeTrackKey !== targetKey) {
           const prev = this.bgmTracks[this.activeTrackKey];
           if (prev && prev.playing()) {
             prev.fade(prev.volume(), 0, 750);
@@ -2894,178 +2833,32 @@
           this.activeTrackKey = null;
         }
 
-        if (resolved) {
-          this.stopSynthDrone();
-          resolved.track.mute(false);
-          if (!resolved.track.playing()) {
-            resolved.track.volume(0);
-            resolved.track.play();
-            resolved.track.fade(0, targetVol, 950);
+        const track = this.bgmTracks[targetKey];
+        if (!track || this.bgmFailed[targetKey]) return;
+
+        // Só inicia quando o MP3 terminar de baixar (sem nenhum som sintetizado antes)
+        if (track.state() === "loaded") {
+          track.mute(false);
+          if (!track.playing()) {
+            track.volume(0);
+            track.play();
+            track.fade(0, targetVol, 950);
           } else {
-            resolved.track.fade(resolved.track.volume(), targetVol, 1100);
+            track.fade(track.volume(), targetVol, 1100);
           }
-          this.activeTrackKey = resolved.key;
-          return;
+          this.activeTrackKey = targetKey;
         }
-
-        if (!this.droneNodes && this.ctx && this.ctx.state === "running") {
-          this.startSynthDrone(level);
-          return;
-        }
-
-        const profile = this.DARK_PROFILES[level] || this.DARK_PROFILES[0];
-        if (this.droneNodes && this.ctx) {
-          const now = this.ctx.currentTime;
-          this.droneNodes.osc1.frequency.setTargetAtTime(profile.droneFreq, now, 0.35);
-          this.droneNodes.osc2.frequency.setTargetAtTime(profile.fifthFreq, now, 0.35);
-          this.droneNodes.subOsc.frequency.setTargetAtTime(profile.subFreq, now, 0.35);
-          this.droneNodes.filter.frequency.setTargetAtTime(profile.filter, now, 0.45);
-          this.droneNodes.gain.gain.setTargetAtTime(profile.droneGain, now, 0.45);
-          this.droneNodes.subGain.gain.setTargetAtTime(profile.subGain, now, 0.45);
-        }
-        this.scheduleDarkSynth(level);
-      },
-
-      scheduleDarkSynth(level) {
-        this.clearMusicTimers();
-        const profile = this.DARK_PROFILES[level] || this.DARK_PROFILES[0];
-        let chordStep = 0;
-        this.tickStep = 0;
-        this.arpStep = 0;
-
-        const playChord = () => {
-          if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
-          const chord = profile.chords[chordStep++ % profile.chords.length];
-          this.playSuspenseStrings(chord, (profile.chordMs / 1000) * 1.04, profile.chordGain, profile.cutoff);
-        };
-
-        playChord();
-        this.musicInterval = setInterval(playChord, profile.chordMs);
-
-        if (profile.tickMs > 0) {
-          this.tickInterval = setInterval(() => {
-            if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
-            const step = this.tickStep++;
-            if (profile.mode === "menu_theme") {
-              const bassRoots = [73.42, 58.27, 49.00, 55.00];
-              const root = bassRoots[Math.floor(step / 16) % bassRoots.length];
-              this.playClockPulse(step % 2 === 0 ? root : root * 2, step % 4 === 0 ? 0.048 : 0.028, 0.14);
-            } else {
-              const accent = step % 2 === 0;
-              this.playClockPulse(
-                accent ? profile.tickFreq * 1.15 : profile.tickFreq * 0.88,
-                accent ? profile.tickVol : profile.tickVol * 0.65,
-                0.12
-              );
-            }
-          }, profile.tickMs);
-        }
-
-        if (profile.arpMs > 0 && profile.arpNotes) {
-          const playMelodicNote = () => {
-            if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
-            const note = profile.arpNotes[this.arpStep++ % profile.arpNotes.length];
-            const gain = profile.arpGain || 0.045;
-            this.playMusicBoxSuspense(note, profile.mode === "menu_theme" ? 2.2 : 1.35, gain);
-          };
-          setTimeout(playMelodicNote, 300);
-          this.arpInterval = setInterval(playMelodicNote, profile.arpMs);
-        }
-      },
-
-      startSynthDrone(level) {
-        if (!this.ctx || this.ctx.state !== "running") return;
-        try {
-          const profile = this.DARK_PROFILES[level] || this.DARK_PROFILES[0];
-          const now = this.ctx.currentTime;
-
-          const osc1 = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
-          const subOsc = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          const gain = this.ctx.createGain();
-          const subGain = this.ctx.createGain();
-
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-
-          osc1.type = "sawtooth";
-          osc1.frequency.setValueAtTime(profile.droneFreq, now);
-          osc2.type = "triangle";
-          osc2.frequency.setValueAtTime(profile.fifthFreq, now);
-          osc2.detune.setValueAtTime(-7, now);
-
-          subOsc.type = "sine";
-          subOsc.frequency.setValueAtTime(profile.subFreq, now);
-
-          filter.type = "lowpass";
-          filter.Q.setValueAtTime(3.2, now);
-          filter.frequency.setValueAtTime(profile.filter, now);
-
-          lfo.type = "sine";
-          lfo.frequency.setValueAtTime(0.14, now);
-          lfoGain.gain.setValueAtTime(65, now);
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-
-          gain.gain.setValueAtTime(0.00001, now);
-          gain.gain.exponentialRampToValueAtTime(profile.droneGain, now + 1.2);
-
-          subGain.gain.setValueAtTime(0.00001, now);
-          subGain.gain.exponentialRampToValueAtTime(profile.subGain, now + 1.2);
-
-          osc1.connect(filter);
-          osc2.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.compressor);
-          if (this.reverbNode) gain.connect(this.reverbNode);
-
-          subOsc.connect(subGain);
-          subGain.connect(this.compressor);
-
-          osc1.start(now);
-          osc2.start(now);
-          subOsc.start(now);
-          lfo.start(now);
-          this.droneNodes = { osc1, osc2, subOsc, lfo, filter, gain, subGain };
-
-          this.scheduleDarkSynth(level);
-        } catch (e) {}
       },
 
       startMusic() {
         if (this.musicPlaying || this.muted) return;
         this.init();
-
-        const level = this.currentIntensity || 0;
-        const resolved = this.resolveBgmTrack(level);
-
-        if (resolved) {
-          this.musicPlaying = true;
-          const icon = document.getElementById("icon-music");
-          if (icon) icon.textContent = "🎶";
-
-          const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.52;
-          resolved.track.mute(false);
-          resolved.track.volume(0);
-          resolved.track.play();
-          resolved.track.fade(0, targetVol, 900);
-          this.activeTrackKey = resolved.key;
-          return;
-        }
-
-        if (!this.ctx) return;
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume().then(() => {
-            if (!this.musicPlaying && !this.muted) this.startMusic();
-          }).catch(() => {});
-          return;
-        }
-
         this.musicPlaying = true;
+
         const icon = document.getElementById("icon-music");
         if (icon) icon.textContent = "🎶";
-        this.startSynthDrone(level);
+
+        this.setChamberIntensity(this.currentIntensity || 0);
       },
 
       stopMusic() {
@@ -3080,247 +2873,26 @@
           }
         });
         this.activeTrackKey = null;
-        this.stopSynthDrone();
       },
 
-      playMusicBoxSuspense(freq = 440.0, duration = 2.2, peakGain = 0.045) {
-        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
-        try {
-          const now = this.ctx.currentTime;
-          const oscA = this.ctx.createOscillator();
-          const oscB = this.ctx.createOscillator();
-          const env = this.ctx.createGain();
-
-          oscA.type = "sine";
-          oscA.frequency.setValueAtTime(freq, now);
-          oscB.type = "triangle";
-          oscB.frequency.setValueAtTime(freq, now);
-          oscB.detune.setValueAtTime(-6, now);
-
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peakGain, now + 0.015);
-          env.gain.exponentialRampToValueAtTime(0.00004, now + duration);
-
-          oscA.connect(env);
-          oscB.connect(env);
-          env.connect(this.compressor);
-          if (this.reverbNode) env.connect(this.reverbNode);
-
-          oscA.start(now);
-          oscB.start(now);
-          oscA.stop(now + duration + 0.05);
-          oscB.stop(now + duration + 0.05);
-        } catch (e) {}
-      },
-
-      playSuspenseStrings(freqs, duration = 4.5, peakGain = 0.06, cutoffMax = 1150) {
-        if (this.muted) return;
-        try {
-          this.init();
-          if (!this.ctx || this.ctx.state !== "running") return;
-          const now = this.ctx.currentTime;
-          const safePeak = Math.min(0.09, Math.max(0.003, peakGain / Math.sqrt(freqs.length)));
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.Q.setValueAtTime(2.3, now);
-          filter.frequency.setValueAtTime(200, now);
-          filter.frequency.exponentialRampToValueAtTime(cutoffMax, now + duration * 0.5);
-          filter.frequency.exponentialRampToValueAtTime(220, now + duration);
-
-          const env = this.ctx.createGain();
-          env.gain.setValueAtTime(0.00001, now);
-          env.gain.linearRampToValueAtTime(safePeak, now + Math.min(1.0, duration * 0.25));
-          env.gain.exponentialRampToValueAtTime(0.00005, now + duration);
-          env.gain.linearRampToValueAtTime(0, now + duration + 0.04);
-
-          filter.connect(env);
-          env.connect(this.compressor);
-          if (this.reverbNode) env.connect(this.reverbNode);
-
-          freqs.forEach((f, idx) => {
-            const osc = this.ctx.createOscillator();
-            osc.type = idx === 0 ? "triangle" : "sawtooth";
-            osc.frequency.setValueAtTime(f, now);
-            osc.detune.setValueAtTime((idx - (freqs.length - 1) / 2) * 8, now);
-            osc.connect(filter);
-            osc.start(now);
-            osc.stop(now + duration + 0.05);
-          });
-        } catch (e) {}
-      },
-
-      playDarkPad(freqs, duration = 1.5, peakGain = 0.055, cutoffMax = 950) {
-        this.playSuspenseStrings(freqs, duration, peakGain, cutoffMax);
-      },
-
-      playClockPulse(freq = 120, volume = 0.04, lengthSec = 0.11) {
-        if (this.muted) return;
-        try {
-          this.init();
-          if (!this.ctx || this.ctx.state !== "running") return;
-          const now = this.ctx.currentTime;
-
-          const osc = this.ctx.createOscillator();
-          const env = this.ctx.createGain();
-
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq * 1.3, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + lengthSec);
-
-          env.gain.setValueAtTime(0.00001, now);
-          env.gain.linearRampToValueAtTime(volume, now + 0.008);
-          env.gain.exponentialRampToValueAtTime(0.00005, now + lengthSec);
-          env.gain.linearRampToValueAtTime(0, now + lengthSec + 0.015);
-
-          osc.connect(env);
-          env.connect(this.compressor);
-          if (this.reverbNode) env.connect(this.reverbNode);
-
-          osc.start(now);
-          osc.stop(now + lengthSec + 0.02);
-        } catch (e) {}
-      },
-
-      playBrassTransient(freq = 900, duration = 0.045, volume = 0.045) {
-        if (this.muted || !this.ctx || !this.noiseBuffer || this.ctx.state !== "running") return;
-        try {
-          const now = this.ctx.currentTime;
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.noiseBuffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(freq, now);
-          filter.Q.setValueAtTime(4.5, now);
-
-          const env = this.ctx.createGain();
-          env.gain.setValueAtTime(volume, now);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          src.connect(filter);
-          filter.connect(env);
-          env.connect(this.compressor);
-
-          src.start(now);
-          src.stop(now + duration + 0.01);
-        } catch (e) {}
-      },
-
-      playClick() {
-        if (this.playMp3Sfx("clique")) return;
-        this.playBrassTransient(1150, 0.04, 0.05);
-        this.playClockPulse(280, 0.04, 0.055);
-      },
-
-      playCorrect() {
-        if (this.playMp3Sfx("acerto")) return;
-        this.playBrassTransient(1400, 0.06, 0.06);
-        this.playMusicBoxSuspense(293.66, 1.3, 0.055);
-        setTimeout(() => {
-          this.playMusicBoxSuspense(440.00, 1.5, 0.06);
-          this.playSuspenseStrings([293.66, 369.99, 440.00], 1.3, 0.05, 1500);
-        }, 120);
-        setTimeout(() => {
-          this.playMusicBoxSuspense(587.33, 1.8, 0.065);
-        }, 250);
-      },
-
-      playPhaseUnlock() {
-        if (this.playMp3Sfx("fase")) return;
-        this.playBrassTransient(700, 0.14, 0.08);
-        this.playClockPulse(130, 0.07, 0.18);
-        this.playSuspenseStrings([146.83, 220.00, 293.66, 440.00], 2.1, 0.072, 1650);
-        setTimeout(() => {
-          this.playMusicBoxSuspense(587.33, 2.2, 0.065);
-          this.playSuspenseStrings([185.00, 293.66, 440.00, 587.33], 2.4, 0.075, 1950);
-        }, 220);
-      },
-
-      playWrong() {
-        if (this.playMp3Sfx("erro")) return;
-        this.playBrassTransient(420, 0.16, 0.09);
-        this.playClockPulse(82, 0.075, 0.22);
-        this.playSuspenseStrings([73.42, 77.78, 103.83, 146.83], 1.4, 0.072, 520);
-      },
-
-      playVictory() {
-        if (this.playMp3Sfx("vitoria")) return;
-        this.playSuspenseStrings([146.83, 220.00, 293.66, 369.99, 440.00], 2.2, 0.078, 1750);
-        this.playMusicBoxSuspense(587.33, 2.4, 0.06);
-        setTimeout(() => {
-          this.playSuspenseStrings([185.00, 293.66, 369.99, 440.00, 587.33], 3.0, 0.085, 2100);
-          this.playMusicBoxSuspense(880.00, 2.8, 0.065);
-        }, 420);
-      },
-
-      playDefeat() {
-        if (this.playMp3Sfx("derrota")) return;
-        this.playBrassTransient(300, 0.22, 0.09);
-        this.playClockPulse(75, 0.075, 0.25);
-        this.playSuspenseStrings([73.42, 87.31, 110.00], 1.7, 0.065, 420);
-        setTimeout(() => {
-          this.playSuspenseStrings([36.71, 55.00, 77.78], 2.6, 0.072, 310);
-          this.playMusicBoxSuspense(293.66, 2.4, 0.045);
-        }, 480);
-      },
-
-      playSafeIntroGear(step = 0) {
-        try {
-          if (this.muted || !this.ctx || this.ctx.state !== "running") return;
-          this.playBrassTransient(820 + step * 95, 0.05, 0.055);
-          this.playClockPulse(135 + step * 18, 0.045, 0.10);
-        } catch (e) {}
-      },
-
-      playSafeIntroPlunge() {
-        try {
-          if (this.muted) return;
-          this.init();
-          if (this.playMp3Sfx("abertura")) return;
-          const runPlunge = () => {
-            const now = this.ctx.currentTime;
-            const sub = this.ctx.createOscillator();
-            const subEnv = this.ctx.createGain();
-            sub.type = "sine";
-            sub.frequency.setValueAtTime(98, now);
-            sub.frequency.exponentialRampToValueAtTime(28, now + 1.4);
-
-            subEnv.gain.setValueAtTime(0.0001, now);
-            subEnv.gain.linearRampToValueAtTime(0.16, now + 0.03);
-            subEnv.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
-
-            sub.connect(subEnv);
-            subEnv.connect(this.compressor);
-            sub.start(now);
-            sub.stop(now + 1.65);
-
-            this.playBrassTransient(520, 0.24, 0.10);
-            this.playSuspenseStrings([73.42, 110.00, 155.56, 220.00], 2.8, 0.085, 1450);
-            this.playMusicBoxSuspense(587.33, 2.2, 0.055);
-          };
-          if (this.ctx && this.ctx.state === "running") {
-            runPlunge();
-          } else if (this.ctx && this.ctx.state === "suspended") {
-            this.ctx.resume().then(runPlunge).catch(() => {});
-          }
-        } catch (e) {}
-      }
+      // Efeitos sonoros: tocam apenas se o arquivo MP3 correspondente existir em audio/
+      playClick() { this.playMp3Sfx("clique"); },
+      playCorrect() { this.playMp3Sfx("acerto"); },
+      playPhaseUnlock() { this.playMp3Sfx("fase"); },
+      playWrong() { this.playMp3Sfx("erro"); },
+      playVictory() { this.playMp3Sfx("vitoria"); },
+      playDefeat() { this.playMp3Sfx("derrota"); },
+      playSafeIntroGear() {},
+      playSafeIntroPlunge() { this.playMp3Sfx("abertura"); }
     };
 
+    // Inicia automaticamente a música MP3 no Prólogo assim que o navegador liberar o áudio
     (function iniciarMusicaPrologo() {
       const eventos = ["click", "touchstart", "pointerdown", "keydown"];
 
       const tentarIniciar = () => {
         if (SoundEngine.muted) return;
         SoundEngine.init();
-
-        if (typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "suspended") {
-          Howler.ctx.resume().catch(() => {});
-        }
-        if (SoundEngine.ctx && SoundEngine.ctx.state === "suspended") {
-          SoundEngine.ctx.resume().catch(() => {});
-        }
 
         const nivelAlvo = (typeof gameState !== "undefined" && gameState.status === "playing")
           ? (gameState.currentPhase || 1)
@@ -4500,6 +4072,7 @@
         gameState.pendingPhaseAdvance = false;
 
         SoundEngine.playPhaseUnlock();
+        SoundEngine.setChamberIntensity(gameState.currentPhase);
         showPhaseTransition(prevCfg, FASES_CONFIG[gameState.currentPhase]);
         return;
       }
@@ -4604,6 +4177,7 @@
     function returnToMainMenu() {
       SoundEngine.playClick();
       stopTimer();
+      SoundEngine.setChamberIntensity(0);
       gameState.status = "start";
       gameState.isPaused = false;
       resetPauseConfirmButtons();
@@ -4644,6 +4218,7 @@
           target.classList.add("screen-entering");
           if (screenId === "start-screen") {
             target.classList.add("stagger-revealed");
+            SoundEngine.setChamberIntensity(0);
           }
         }
 
@@ -4701,6 +4276,10 @@
     function startGame() {
       SoundEngine.init();
       SoundEngine.playClick();
+      SoundEngine.setChamberIntensity(1);
+      if (!SoundEngine.muted && !SoundEngine.musicPlaying) {
+        SoundEngine.startMusic();
+      }
 
       gameState.status = "playing";
       gameState.isPaused = false;
@@ -4777,6 +4356,7 @@
       setTimeout(() => {
         modal.classList.add("hidden");
         closingPhaseTransition = false;
+        SoundEngine.setChamberIntensity(gameState.currentPhase);
         loadQuestion();
       }, 240);
     }
