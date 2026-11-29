@@ -850,12 +850,20 @@
       <span>Mova o cursor para orbitar a Esfera Armilar 3D</span>
     </div>
 
-    <!-- Botão Pular Prólogo Fixo no Topo Direito (z-index: 10005) -->
-    <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)">
+    <!-- Botão de Som do Prólogo no Topo Esquerdo -->
+    <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)"
+      style="position: fixed; top: 16px; left: 16px; z-index: 10005; touch-action: manipulation;"
+      class="px-3.5 py-2 rounded-full border border-brass/50 bg-obsidian/85 text-brasslight font-mono text-xs flex items-center gap-1.5 shadow-lg backdrop-blur-md cursor-pointer">
+      <span id="prologue-sound-icon">🔇</span>
+      <span id="prologue-sound-text">Ativar Som</span>
+    </button>
+
+    <!-- Botão Pular Prólogo no Topo Direito -->
+    <button id="btn-skip-intro" type="button" onclick="skipIntroSequence(event)"
+      style="position: fixed; top: 16px; right: 16px; z-index: 10005; touch-action: manipulation;">
       <span>Pular Prólogo</span>
       <span>⏭</span>
     </button>
-
     <!-- Card de Vidro Obsidiana Escuro (Ato II — Pausado para Leitura Confortável) -->
     <div id="intro-stage-container">
       <div id="intro-epigraph-card">
@@ -2531,12 +2539,12 @@
     };
 
    /* ==========================================================================
-       3. MOTOR SONORO — TEMA DO MENU + TRILHA CRESCENTE DAS CÂMARAS
+       3. MOTOR SONORO — PRÓLOGO/MENU (MP3) + CÂMARAS CRESCENTES (MP3/SYNTH)
        ========================================================================== */
     const SoundEngine = {
       ARQUIVOS_MP3: {
-        musicaMenu: "./audio/suspense.mp3",     // Toca no Menu Principal
-        musicaCamaras: "./audio/camaras.mp3",   // Toca nas Câmaras I a V (volume crescente)
+        musicaMenu: "./audio/suspense.mp3",
+        musicaCamaras: "./audio/camaras.mp3",
         efeitos: {
           abertura: "./audio/abertura.mp3",
           clique: "./audio/clique.mp3",
@@ -2548,14 +2556,13 @@
         }
       },
 
-      // Volume progressivo: sobe suavemente da Câmara I até a Câmara V
       CHAMBER_VOLUMES: {
-        0: 0.50, // Menu Principal
-        1: 0.28, // Câmara I (início mais baixo e misterioso)
-        2: 0.42, // Câmara II
-        3: 0.56, // Câmara III
-        4: 0.72, // Câmara IV
-        5: 0.88  // Câmara V (volume máximo no clímax)
+        0: 0.52,
+        1: 0.28,
+        2: 0.42,
+        3: 0.56,
+        4: 0.72,
+        5: 0.88
       },
 
       ctx: null,
@@ -2579,7 +2586,6 @@
       sfxTracks: {},
       sfxFailed: {},
 
-      // Reserva em Web Audio API (caso o MP3 ainda esteja carregando ou rode offline)
       DARK_PROFILES: {
         0: {
           mode: "menu_theme",
@@ -2666,12 +2672,11 @@
               }
             },
             onplayerror: () => {
-              // Se o navegador bloqueou autoplay antes do clique, retoma assim que desbloquear
               track.once("unlock", () => {
                 if (this.musicPlaying && !this.muted) {
                   const expectedKey = this.currentIntensity === 0 ? "menu" : "camaras";
                   if (expectedKey === key) {
-                    const targetVol = this.CHAMBER_VOLUMES[this.currentIntensity] ?? 0.50;
+                    const targetVol = this.CHAMBER_VOLUMES[this.currentIntensity] ?? 0.52;
                     track.mute(false);
                     track.play();
                     track.fade(0, targetVol, 700);
@@ -2688,21 +2693,6 @@
           this.bgmTracks[key] = track;
         };
 
-        registerBgm("menu", this.ARQUIVOS_MP3.musicaMenu);
-        registerBgm("camaras", this.ARQUIVOS_MP3.musicaCamaras);
-
-        Object.entries(this.ARQUIVOS_MP3.efeitos).forEach(([key, path]) => {
-          if (!path) return;
-          this.sfxTracks[key] = new Howl({
-            src: [path],
-            volume: 0.72,
-            preload: true,
-            onloaderror: () => {
-              this.sfxFailed[key] = true;
-            }
-          });
-        });
-      },
         registerBgm("menu", this.ARQUIVOS_MP3.musicaMenu);
         registerBgm("camaras", this.ARQUIVOS_MP3.musicaCamaras);
 
@@ -2772,6 +2762,12 @@
         } catch (e) {}
       },
 
+      isAudioUnlocked() {
+        const howlerRunning = typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "running";
+        const webAudioRunning = this.ctx && this.ctx.state === "running";
+        return Boolean(howlerRunning || webAudioRunning);
+      },
+
       playMp3Sfx(key) {
         const track = this.sfxTracks[key];
         if (track && !this.sfxFailed[key] && track.state() === "loaded") {
@@ -2813,12 +2809,6 @@
         }
       },
 
-      isAudioUnlocked() {
-        const howlerRunning = typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "running";
-        const webAudioRunning = this.ctx && this.ctx.state === "running";
-        return Boolean(howlerRunning || webAudioRunning);
-      },
-
       handlePrologueSoundButton(event) {
         if (event) event.stopPropagation();
         this.init();
@@ -2830,6 +2820,22 @@
           this.toggleMute();
         }
         this.updateSoundLabels();
+      },
+
+      toggleMute() {
+        this.init();
+        this.muted = !this.muted;
+        this.updateSoundLabels();
+
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.04);
+        }
+        Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(this.muted); });
+        Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(this.muted); });
+
+        if (this.muted && this.musicPlaying) {
+          this.stopMusic();
+        }
       },
 
       toggleMusic() {
@@ -2885,9 +2891,8 @@
         if (!this.musicPlaying || this.muted) return;
 
         const resolved = this.resolveBgmTrack(level);
-        const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.50;
+        const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.52;
 
-        // Faz fade-out na faixa anterior apenas se estiver trocando entre Menu <-> Câmaras
         if (this.activeTrackKey && (!resolved || this.activeTrackKey !== resolved.key)) {
           const prev = this.bgmTracks[this.activeTrackKey];
           if (prev && prev.playing()) {
@@ -2897,7 +2902,6 @@
           this.activeTrackKey = null;
         }
 
-        // MP3 ativo: se já estiver tocando nas câmaras, apenas aumenta o volume sem reiniciar a música
         if (resolved) {
           this.stopSynthDrone();
           resolved.track.mute(false);
@@ -2912,7 +2916,6 @@
           return;
         }
 
-        // Fallback em Web Audio API (também com volume crescente por câmara)
         if (!this.droneNodes && this.ctx && this.ctx.state === "running") {
           this.startSynthDrone(level);
           return;
@@ -3050,7 +3053,7 @@
           const icon = document.getElementById("icon-music");
           if (icon) icon.textContent = "🎶";
 
-          const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.50;
+          const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.52;
           resolved.track.mute(false);
           resolved.track.volume(0);
           resolved.track.play();
@@ -3313,7 +3316,6 @@
       }
     };
 
-   // Inicia automaticamente a música no Prólogo e garante desbloqueio no 1º gesto sem perder eventos
     (function iniciarMusicaPrologo() {
       const eventos = ["click", "touchstart", "pointerdown", "keydown"];
 
@@ -3341,7 +3343,6 @@
 
         SoundEngine.updateSoundLabels();
 
-        // Só remove os ouvintes depois que o navegador realmente liberou o áudio
         if (SoundEngine.musicPlaying && SoundEngine.isAudioUnlocked()) {
           eventos.forEach((evt) => document.removeEventListener(evt, tentarIniciar));
         }
