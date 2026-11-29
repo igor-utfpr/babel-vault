@@ -2527,7 +2527,6 @@
        3. MOTOR SONORO CINEMATOGRÁFICO DE SUSPENSE (100% NATIVO WEB AUDIO)
        ========================================================================== */
     const SoundEngine = {
-      // Mantido em false para rodar 100% embutido sem depender de arquivos MP3 externos
       USAR_MP3_EXTERNOS: false,
       ARQUIVOS_MP3: {
         musicaPrologo: "./audio/suspense.mp3",
@@ -2570,143 +2569,145 @@
       sfxTracks: {},
       sfxFailed: {},
 
-      // Perfis cinematográficos de suspense (Ré Frígio Dominante / Menor Harmônica)
+      // Perfis sonoros: Nível 0 (Menu/Prólogo) tem tema próprio de suspense; Níveis 1..5 são as Câmaras
       DARK_PROFILES: {
-        // 0 = Prólogo / Tela Inicial: Suspense abissal, cordas sombrias, pêndulo lento e sinos distantes
+        // 0 = Tela Inicial / Prólogo: Caixa de música assombrada + cordas de suspense + batimento cardíaco lento
         0: {
-          droneFreq: 36.71,      // D1 profundo
-          fifthFreq: 55.00,      // A1 quinta sombria
-          subFreq: 27.50,        // Sub-grave de câmara subterrânea
-          filter: 165,
-          droneGain: 0.068,
-          subGain: 0.052,
-          chordMs: 5600,
-          cutoff: 620,
-          chordGain: 0.062,
-          tickMs: 1450,
-          tickFreq: 96,
-          tickVol: 0.045,
-          arpMs: 2150,
-          arpNotes: [440.0, 466.16, 415.30, 329.63, 349.23, 293.66, 277.18],
+          mode: "prologue_suspense",
+          droneFreq: 73.42,      // D2 audível em qualquer alto-falante
+          fifthFreq: 110.00,     // A2
+          subFreq: 36.71,        // D1 sub-grave
+          filter: 260,
+          droneGain: 0.055,
+          subGain: 0.048,
+          chordMs: 5200,
+          cutoff: 1380,
+          chordGain: 0.068,
+          tickMs: 1850,          // Batimento cardíaco duplo lento
+          arpMs: 1150,           // Melodia de caixa de música sombria em Ré Frígio Dominante
+          arpNotes: [587.33, 622.25, 554.37, 440.00, 466.16, 415.30, 349.23, 293.66],
           chords: [
-            [73.42, 110.00, 146.83, 155.56, 220.00], // Dm(b9) — tensão imediata
-            [73.42, 103.83, 138.59, 174.61, 207.65], // Ddim/G# — trítono sombrio
-            [65.41, 98.00, 146.83, 155.56, 233.08],  // Cm9/Eb — mistério profundo
-            [55.00, 87.31, 138.59, 174.61, 220.00]   // A7(b9,b13) — suspense suspenso
+            [146.83, 220.00, 293.66, 311.13, 440.00], // Dm(b9) — suspense imediato
+            [146.83, 207.65, 277.18, 349.23, 415.30], // Trítono sombrio
+            [130.81, 196.00, 293.66, 311.13, 466.16], // Mistério profundo
+            [110.00, 174.61, 277.18, 349.23, 440.00]  // A7(b9,b13) — tensão suspensa
           ]
         },
-        // 1 = Câmara I (Ampulheta): Mistério subterrâneo e relógio mecânico
+        // 1 = Câmara I (Ampulheta): Relógio mecânico lento e grave subterrâneo
         1: {
-          droneFreq: 36.71,
-          fifthFreq: 55.00,
+          mode: "chamber",
+          droneFreq: 55.00,
+          fifthFreq: 82.41,
           subFreq: 27.50,
-          filter: 190,
+          filter: 180,
+          droneGain: 0.058,
+          subGain: 0.045,
+          chordMs: 4600,
+          cutoff: 640,
+          chordGain: 0.050,
+          tickMs: 1000,
+          tickFreq: 115,
+          tickVol: 0.042,
+          arpMs: 0,
+          chords: [
+            [110.00, 130.81, 164.81, 246.94],
+            [98.00, 146.83, 174.61, 233.08],
+            [87.31, 130.81, 164.81, 220.00],
+            [82.41, 123.47, 164.81, 207.65]
+          ]
+        },
+        // 2 = Câmara II (Pêndulos)
+        2: {
+          mode: "chamber",
+          droneFreq: 55.00,
+          fifthFreq: 82.41,
+          subFreq: 27.50,
+          filter: 220,
           droneGain: 0.062,
           subGain: 0.048,
-          chordMs: 4800,
-          cutoff: 680,
+          chordMs: 4000,
+          cutoff: 780,
           chordGain: 0.055,
-          tickMs: 1050,
-          tickFreq: 112,
-          tickVol: 0.042,
-          arpMs: 2600,
-          arpNotes: [293.66, 349.23, 311.13, 440.00],
-          chords: [
-            [73.42, 110.00, 146.83, 174.61],
-            [65.41, 98.00, 146.83, 155.56],
-            [58.27, 87.31, 130.81, 174.61],
-            [55.00, 82.41, 138.59, 164.81]
-          ]
-        },
-        // 2 = Câmara II (Pêndulos): Duplo pêndulo sincopado e harmonia cromática
-        2: {
-          droneFreq: 36.71,
-          fifthFreq: 55.00,
-          subFreq: 27.50,
-          filter: 235,
-          droneGain: 0.068,
-          subGain: 0.052,
-          chordMs: 4200,
-          cutoff: 820,
-          chordGain: 0.060,
           tickMs: 620,
-          tickFreq: 124,
+          tickFreq: 126,
           tickVol: 0.046,
           arpMs: 0,
           chords: [
-            [73.42, 110.00, 155.56, 220.00],
-            [58.27, 87.31, 138.59, 174.61],
-            [65.41, 98.00, 146.83, 185.00],
-            [55.00, 87.31, 138.59, 207.65]
+            [110.00, 130.81, 174.61, 246.94],
+            [87.31, 130.81, 174.61, 233.08],
+            [98.00, 146.83, 185.00, 246.94],
+            [82.41, 130.81, 164.81, 233.08]
           ]
         },
-        // 3 = Câmara III (Engrenagens): Pulso metálico mais fechado e tensão crescente
+        // 3 = Câmara III (Engrenagens)
         3: {
-          droneFreq: 36.71,
-          fifthFreq: 55.00,
+          mode: "chamber",
+          droneFreq: 55.00,
+          fifthFreq: 82.41,
           subFreq: 27.50,
-          filter: 290,
+          filter: 275,
+          droneGain: 0.068,
+          subGain: 0.052,
+          chordMs: 3500,
+          cutoff: 960,
+          chordGain: 0.060,
+          tickMs: 500,
+          tickFreq: 138,
+          tickVol: 0.050,
+          arpMs: 0,
+          chords: [
+            [110.00, 164.81, 220.00, 261.63],
+            [87.31, 130.81, 196.00, 233.08],
+            [73.42, 146.83, 174.61, 233.08],
+            [82.41, 164.81, 207.65, 246.94]
+          ]
+        },
+        // 4 = Câmara IV (Cúpula Celestial)
+        4: {
+          mode: "chamber",
+          droneFreq: 55.00,
+          fifthFreq: 82.41,
+          subFreq: 27.50,
+          filter: 340,
           droneGain: 0.074,
           subGain: 0.056,
-          chordMs: 3600,
-          cutoff: 980,
-          chordGain: 0.065,
-          tickMs: 500,
-          tickFreq: 136,
-          tickVol: 0.050,
-          arpMs: 1500,
-          arpNotes: [440.00, 415.30, 349.23, 311.13],
-          chords: [
-            [73.42, 110.00, 146.83, 207.65],
-            [58.27, 87.31, 130.81, 196.00],
-            [49.00, 98.00, 146.83, 174.61],
-            [55.00, 110.00, 138.59, 220.00]
-          ]
-        },
-        // 4 = Câmara IV (Cúpula Celestial): Arpejos estelares sombrios sobre grave tenso
-        4: {
-          droneFreq: 36.71,
-          fifthFreq: 55.00,
-          subFreq: 27.50,
-          filter: 350,
-          droneGain: 0.080,
-          subGain: 0.060,
-          chordMs: 3100,
-          cutoff: 1220,
-          chordGain: 0.070,
-          tickMs: 460,
-          tickFreq: 148,
+          chordMs: 3000,
+          cutoff: 1180,
+          chordGain: 0.064,
+          tickMs: 450,
+          tickFreq: 150,
           tickVol: 0.054,
-          arpMs: 680,
-          arpNotes: [440.00, 523.25, 587.33, 622.25, 587.33, 523.25],
+          arpMs: 650,
+          arpNotes: [440.00, 523.25, 659.25, 698.46, 659.25, 523.25],
           chords: [
-            [73.42, 110.00, 155.56, 233.08, 293.66],
-            [58.27, 87.31, 130.81, 196.00, 261.63],
-            [49.00, 98.00, 138.59, 207.65, 293.66],
-            [55.00, 110.00, 138.59, 207.65, 277.18]
+            [110.00, 164.81, 233.08, 329.63],
+            [87.31, 130.81, 196.00, 293.66],
+            [73.42, 146.83, 207.65, 293.66],
+            [82.41, 164.81, 207.65, 311.13]
           ]
         },
-        // 5 = Câmara V (Santuário do Astrolábio): Clímax final de suspense
+        // 5 = Câmara V (Santuário do Astrolábio)
         5: {
-          droneFreq: 36.71,
-          fifthFreq: 55.00,
+          mode: "chamber",
+          droneFreq: 55.00,
+          fifthFreq: 82.41,
           subFreq: 27.50,
-          filter: 440,
-          droneGain: 0.088,
-          subGain: 0.068,
+          filter: 420,
+          droneGain: 0.082,
+          subGain: 0.062,
           chordMs: 2600,
-          cutoff: 1480,
-          chordGain: 0.076,
+          cutoff: 1450,
+          chordGain: 0.070,
           tickMs: 360,
-          tickFreq: 164,
+          tickFreq: 165,
           tickVol: 0.060,
           arpMs: 360,
-          arpNotes: [440.00, 466.16, 587.33, 698.46, 830.61, 698.46, 587.33, 466.16],
+          arpNotes: [440.00, 466.16, 659.25, 880.00, 932.33, 880.00, 659.25, 466.16],
           chords: [
-            [73.42, 110.00, 155.56, 220.00, 311.13],
-            [58.27, 87.31, 130.81, 196.00, 277.18],
-            [49.00, 73.42, 116.54, 174.61, 246.94],
-            [55.00, 82.41, 138.59, 174.61, 233.08]
+            [110.00, 164.81, 233.08, 329.63],
+            [87.31, 130.81, 196.00, 311.13],
+            [73.42, 110.00, 174.61, 261.63],
+            [82.41, 123.47, 164.81, 246.94]
           ]
         }
       },
@@ -2714,32 +2715,6 @@
       initHowler() {
         if (!this.USAR_MP3_EXTERNOS || this.howlerReady || typeof Howl === "undefined") return;
         this.howlerReady = true;
-
-        const registerBgm = (key, path) => {
-          if (!path) return;
-          this.bgmTracks[key] = new Howl({
-            src: [path],
-            loop: true,
-            volume: 0,
-            preload: true,
-            onloaderror: () => { this.bgmFailed[key] = true; }
-          });
-        };
-
-        registerBgm("0", this.ARQUIVOS_MP3.musicaPrologo);
-        Object.entries(this.ARQUIVOS_MP3.musicaCamaras).forEach(([phase, path]) => {
-          registerBgm(String(phase), path);
-        });
-
-        Object.entries(this.ARQUIVOS_MP3.efeitos).forEach(([key, path]) => {
-          if (!path) return;
-          this.sfxTracks[key] = new Howl({
-            src: [path],
-            volume: 0.72,
-            preload: true,
-            onloaderror: () => { this.sfxFailed[key] = true; }
-          });
-        });
       },
 
       init() {
@@ -2751,7 +2726,6 @@
               this.ctx = new AudioCtx();
               const now = this.ctx.currentTime;
 
-              // Limitador dinâmico para grave encorpado sem distorção
               this.compressor = this.ctx.createDynamicsCompressor();
               this.compressor.threshold.setValueAtTime(-14, now);
               this.compressor.knee.setValueAtTime(16, now);
@@ -2760,12 +2734,11 @@
               this.compressor.release.setValueAtTime(0.24, now);
 
               this.masterGain = this.ctx.createGain();
-              this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.92, now);
+              this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.94, now);
 
               this.compressor.connect(this.masterGain);
               this.masterGain.connect(this.ctx.destination);
 
-              // Buffer de ruído filtrado para cliques mecânicos de latão e impactos
               const noiseLen = Math.floor(this.ctx.sampleRate * 0.5);
               this.noiseBuffer = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
               const nData = this.noiseBuffer.getChannelData(0);
@@ -2773,21 +2746,21 @@
                 nData[i] = Math.random() * 2 - 1;
               }
 
-              // Reverberação longa de catedral/cofre subterrâneo (3.2s)
+              // Eco longo de salão subterrâneo (3.2s)
               const len = Math.floor(this.ctx.sampleRate * 3.2);
               const impulse = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
               for (let ch = 0; ch < 2; ch++) {
                 const data = impulse.getChannelData(ch);
                 for (let i = 0; i < len; i++) {
                   const fadeIn = Math.min(1, i / (this.ctx.sampleRate * 0.035));
-                  data[i] = fadeIn * (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+                  data[i] = fadeIn * (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
                 }
               }
               this.reverbNode = this.ctx.createConvolver();
               this.reverbNode.buffer = impulse;
 
               const wetGain = this.ctx.createGain();
-              wetGain.gain.setValueAtTime(0.42, now);
+              wetGain.gain.setValueAtTime(0.45, now);
               this.reverbNode.connect(wetGain);
               wetGain.connect(this.compressor);
             }
@@ -2798,30 +2771,8 @@
         } catch (e) {}
       },
 
-      playMp3Sfx(key) {
-        if (!this.USAR_MP3_EXTERNOS) return false;
-        const track = this.sfxTracks[key];
-        if (track && !this.sfxFailed[key] && track.state() === "loaded") {
-          track.mute(this.muted);
-          track.play();
-          return true;
-        }
-        return false;
-      },
-
-      resolveBgmTrack(level) {
-        if (!this.USAR_MP3_EXTERNOS) return null;
-        const key = String(level);
-        const specific = this.bgmTracks[key];
-        if (specific && !this.bgmFailed[key] && specific.state() === "loaded") {
-          return { key, track: specific, isFallbackBase: false };
-        }
-        const base = this.bgmTracks["0"];
-        if (base && !this.bgmFailed["0"] && base.state() === "loaded") {
-          return { key: "0", track: base, isFallbackBase: true };
-        }
-        return null;
-      },
+      playMp3Sfx() { return false; },
+      resolveBgmTrack() { return null; },
 
       updateSoundLabels() {
         const hudIcon = document.getElementById("icon-sfx");
@@ -2836,11 +2787,8 @@
         this.updateSoundLabels();
 
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.04);
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.94, this.ctx.currentTime, 0.04);
         }
-        Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(this.muted); });
-        Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(this.muted); });
-
         if (this.muted && this.musicPlaying) {
           this.stopMusic();
         }
@@ -2855,7 +2803,7 @@
             this.muted = false;
             this.updateSoundLabels();
             if (this.masterGain && this.ctx) {
-              this.masterGain.gain.setTargetAtTime(0.92, this.ctx.currentTime, 0.04);
+              this.masterGain.gain.setTargetAtTime(0.94, this.ctx.currentTime, 0.04);
             }
           }
           this.startMusic();
@@ -2873,8 +2821,8 @@
         if (this.droneNodes && this.ctx) {
           try {
             const now = this.ctx.currentTime;
-            this.droneNodes.gain.gain.setTargetAtTime(0.00001, now, 0.35);
-            this.droneNodes.subGain.gain.setTargetAtTime(0.00001, now, 0.35);
+            this.droneNodes.gain.gain.setTargetAtTime(0.00001, now, 0.25);
+            this.droneNodes.subGain.gain.setTargetAtTime(0.00001, now, 0.25);
             const old = this.droneNodes;
             this.droneNodes = null;
             setTimeout(() => {
@@ -2884,7 +2832,7 @@
                 old.subOsc?.stop();
                 old.lfo?.stop();
               } catch (e) {}
-            }, 650);
+            }, 500);
           } catch (e) {}
         }
       },
@@ -2896,37 +2844,15 @@
 
         if (!this.musicPlaying || this.muted) return;
 
-        const resolved = this.resolveBgmTrack(level);
-        if (resolved) {
-          this.stopSynthDrone();
-          const targetVol = Math.min(0.65, 0.34 + level * 0.045);
-
-          if (this.activeTrackKey && this.activeTrackKey !== resolved.key) {
-            const prev = this.bgmTracks[this.activeTrackKey];
-            if (prev && prev.playing()) {
-              prev.fade(prev.volume(), 0, 900);
-              setTimeout(() => { try { prev.pause(); } catch (e) {} }, 950);
-            }
-          }
-
-          if (!resolved.track.playing()) {
-            resolved.track.mute(false);
-            resolved.track.play();
-          }
-          if (resolved.isFallbackBase) {
-            resolved.track.rate(1 + level * 0.012);
-          }
-          resolved.track.fade(resolved.track.volume(), targetVol, 900);
-          this.activeTrackKey = resolved.key;
-          return;
-        }
-
         const profile = this.DARK_PROFILES[level] || this.DARK_PROFILES[0];
         if (this.droneNodes && this.ctx) {
           const now = this.ctx.currentTime;
-          this.droneNodes.filter.frequency.setTargetAtTime(profile.filter, now, 0.6);
-          this.droneNodes.gain.gain.setTargetAtTime(profile.droneGain, now, 0.6);
-          this.droneNodes.subGain.gain.setTargetAtTime(profile.subGain, now, 0.6);
+          this.droneNodes.osc1.frequency.setTargetAtTime(profile.droneFreq, now, 0.35);
+          this.droneNodes.osc2.frequency.setTargetAtTime(profile.fifthFreq, now, 0.35);
+          this.droneNodes.subOsc.frequency.setTargetAtTime(profile.subFreq, now, 0.35);
+          this.droneNodes.filter.frequency.setTargetAtTime(profile.filter, now, 0.45);
+          this.droneNodes.gain.gain.setTargetAtTime(profile.droneGain, now, 0.45);
+          this.droneNodes.subGain.gain.setTargetAtTime(profile.subGain, now, 0.45);
         }
         this.scheduleDarkSynth(level);
       },
@@ -2947,49 +2873,45 @@
         playChord();
         this.musicInterval = setInterval(playChord, profile.chordMs);
 
+        // No Prólogo (nível 0): batimento cardíaco duplo sombrio; Nas Câmaras (1..5): relógio mecânico
         if (profile.tickMs > 0) {
           this.tickInterval = setInterval(() => {
             if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
-            const step = this.tickStep++;
-            const accent = step % 2 === 0;
-            this.playClockPulse(
-              accent ? profile.tickFreq * 1.15 : profile.tickFreq * 0.88,
-              accent ? profile.tickVol : profile.tickVol * 0.65,
-              0.12
-            );
+            if (profile.mode === "prologue_suspense") {
+              this.playHeartbeatPulse();
+            } else {
+              const step = this.tickStep++;
+              const accent = step % 2 === 0;
+              this.playClockPulse(
+                accent ? profile.tickFreq * 1.15 : profile.tickFreq * 0.88,
+                accent ? profile.tickVol : profile.tickVol * 0.65,
+                0.12
+              );
+            }
           }, profile.tickMs);
         }
 
+        // Melodia de caixa de música sombria no início (nível 0) ou arpejos tensos nas câmaras 4 e 5
         if (profile.arpMs > 0 && profile.arpNotes) {
-          this.arpInterval = setInterval(() => {
+          const playMelodicNote = () => {
             if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
             const note = profile.arpNotes[this.arpStep++ % profile.arpNotes.length];
-            this.playVaultChime(note, level === 0 ? 2.6 : 1.3, level === 0 ? 0.032 : 0.026);
-          }, profile.arpMs);
+            if (profile.mode === "prologue_suspense") {
+              this.playMusicBoxSuspense(note, 2.4, 0.052);
+            } else {
+              this.playMusicBoxSuspense(note, 1.1, 0.032);
+            }
+          };
+          setTimeout(playMelodicNote, 350);
+          this.arpInterval = setInterval(playMelodicNote, profile.arpMs);
         }
       },
 
       startMusic() {
         if (this.musicPlaying || this.muted) return;
         this.init();
-
-        const level = this.currentIntensity || 0;
-        const resolved = this.resolveBgmTrack(level);
-
-        if (resolved) {
-          this.musicPlaying = true;
-          const icon = document.getElementById("icon-music");
-          if (icon) icon.textContent = "🎶";
-
-          const targetVol = Math.min(0.65, 0.34 + level * 0.045);
-          resolved.track.mute(false);
-          resolved.track.play();
-          resolved.track.fade(0, targetVol, 1200);
-          this.activeTrackKey = resolved.key;
-          return;
-        }
-
         if (!this.ctx) return;
+
         if (this.ctx.state === "suspended") {
           this.ctx.resume().then(() => {
             if (!this.musicPlaying && !this.muted) this.startMusic();
@@ -2997,6 +2919,7 @@
           return;
         }
 
+        const level = this.currentIntensity || 0;
         this.musicPlaying = true;
         const icon = document.getElementById("icon-music");
         if (icon) icon.textContent = "🎶";
@@ -3005,7 +2928,6 @@
           const profile = this.DARK_PROFILES[level] || this.DARK_PROFILES[0];
           const now = this.ctx.currentTime;
 
-          // Drone abissal duplo + respiração lenta por LFO (atmosfera de suspense contínuo)
           const osc1 = this.ctx.createOscillator();
           const osc2 = this.ctx.createOscillator();
           const subOsc = this.ctx.createOscillator();
@@ -3020,27 +2942,26 @@
           osc1.frequency.setValueAtTime(profile.droneFreq, now);
           osc2.type = "triangle";
           osc2.frequency.setValueAtTime(profile.fifthFreq, now);
-          osc2.detune.setValueAtTime(-7, now);
+          osc2.detune.setValueAtTime(-8, now);
 
           subOsc.type = "sine";
           subOsc.frequency.setValueAtTime(profile.subFreq, now);
 
           filter.type = "lowpass";
-          filter.Q.setValueAtTime(3.2, now);
+          filter.Q.setValueAtTime(3.4, now);
           filter.frequency.setValueAtTime(profile.filter, now);
 
-          // LFO abre e fecha suavemente o filtro grave a cada ~8 segundos
           lfo.type = "sine";
-          lfo.frequency.setValueAtTime(0.12, now);
-          lfoGain.gain.setValueAtTime(55, now);
+          lfo.frequency.setValueAtTime(0.14, now);
+          lfoGain.gain.setValueAtTime(75, now);
           lfo.connect(lfoGain);
           lfoGain.connect(filter.frequency);
 
           gain.gain.setValueAtTime(0.00001, now);
-          gain.gain.exponentialRampToValueAtTime(profile.droneGain, now + 1.8);
+          gain.gain.exponentialRampToValueAtTime(profile.droneGain, now + 1.4);
 
           subGain.gain.setValueAtTime(0.00001, now);
-          subGain.gain.exponentialRampToValueAtTime(profile.subGain, now + 1.8);
+          subGain.gain.exponentialRampToValueAtTime(profile.subGain, now + 1.4);
 
           osc1.connect(filter);
           osc2.connect(filter);
@@ -3065,19 +2986,84 @@
         this.musicPlaying = false;
         const icon = document.getElementById("icon-music");
         if (icon) icon.textContent = "🎵";
-
-        Object.values(this.bgmTracks).forEach((track) => {
-          if (track && track.playing()) {
-            track.fade(track.volume(), 0, 500);
-            setTimeout(() => { try { track.pause(); } catch (e) {} }, 530);
-          }
-        });
         this.activeTrackKey = null;
         this.stopSynthDrone();
       },
 
-      // Cordas/Metais cinematográficos sombrios com ataque lento e abertura dramática
-      playSuspenseStrings(freqs, duration = 4.5, peakGain = 0.062, cutoffMax = 750) {
+      // Batimento cardíaco duplo grave (tum-tum) exclusivo do suspense inicial
+      playHeartbeatPulse() {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const beat = (delay, startFreq, peakVol) => {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.18);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakVol, now + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+          osc.connect(env);
+          env.connect(this.compressor);
+          if (this.reverbNode) env.connect(this.reverbNode);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        };
+        beat(0, 88, 0.095);
+        beat(0.24, 74, 0.068);
+      },
+
+      // Caixa de música antiga levemente desafinada (timbre clássico de mistério/suspense)
+      playMusicBoxSuspense(freq = 587.33, duration = 2.4, peakGain = 0.05) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        try {
+          const now = this.ctx.currentTime;
+
+          const oscA = this.ctx.createOscillator();
+          const oscB = this.ctx.createOscillator();
+          const harmonic = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          const harmEnv = this.ctx.createGain();
+
+          oscA.type = "sine";
+          oscA.frequency.setValueAtTime(freq, now);
+
+          // Leve desafinação de relógio antigo (-9 cents) cria aura assombrada
+          oscB.type = "triangle";
+          oscB.frequency.setValueAtTime(freq, now);
+          oscB.detune.setValueAtTime(-9, now);
+
+          harmonic.type = "sine";
+          harmonic.frequency.setValueAtTime(freq * 3.0, now);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.00004, now + duration);
+
+          harmEnv.gain.setValueAtTime(0.0001, now);
+          harmEnv.gain.linearRampToValueAtTime(peakGain * 0.28, now + 0.008);
+          harmEnv.gain.exponentialRampToValueAtTime(0.00002, now + 0.35);
+
+          oscA.connect(env);
+          oscB.connect(env);
+          harmonic.connect(harmEnv);
+          harmEnv.connect(env);
+
+          env.connect(this.compressor);
+          if (this.reverbNode) env.connect(this.reverbNode);
+
+          oscA.start(now);
+          oscB.start(now);
+          harmonic.start(now);
+          oscA.stop(now + duration + 0.05);
+          oscB.stop(now + duration + 0.05);
+          harmonic.stop(now + 0.4);
+        } catch (e) {}
+      },
+
+      playSuspenseStrings(freqs, duration = 4.5, peakGain = 0.065, cutoffMax = 1200) {
         if (this.muted) return;
         try {
           this.init();
@@ -3087,14 +3073,14 @@
 
           const filter = this.ctx.createBiquadFilter();
           filter.type = "lowpass";
-          filter.Q.setValueAtTime(2.4, now);
-          filter.frequency.setValueAtTime(140, now);
-          filter.frequency.exponentialRampToValueAtTime(cutoffMax, now + duration * 0.52);
-          filter.frequency.exponentialRampToValueAtTime(175, now + duration);
+          filter.Q.setValueAtTime(2.5, now);
+          filter.frequency.setValueAtTime(220, now);
+          filter.frequency.exponentialRampToValueAtTime(cutoffMax, now + duration * 0.50);
+          filter.frequency.exponentialRampToValueAtTime(240, now + duration);
 
           const env = this.ctx.createGain();
           env.gain.setValueAtTime(0.00001, now);
-          env.gain.linearRampToValueAtTime(safePeak, now + Math.min(1.1, duration * 0.28));
+          env.gain.linearRampToValueAtTime(safePeak, now + Math.min(0.95, duration * 0.25));
           env.gain.exponentialRampToValueAtTime(0.00005, now + duration);
           env.gain.linearRampToValueAtTime(0, now + duration + 0.04);
 
@@ -3106,7 +3092,7 @@
             const osc = this.ctx.createOscillator();
             osc.type = idx === 0 ? "triangle" : "sawtooth";
             osc.frequency.setValueAtTime(f, now);
-            osc.detune.setValueAtTime((idx - (freqs.length - 1) / 2) * 7, now);
+            osc.detune.setValueAtTime((idx - (freqs.length - 1) / 2) * 9, now);
             osc.connect(filter);
             osc.start(now);
             osc.stop(now + duration + 0.05);
@@ -3114,52 +3100,10 @@
         } catch (e) {}
       },
 
-      // Badalada metálica distante de relojoaria para aumentar o mistério
-      playVaultChime(freq = 440, duration = 2.4, peakGain = 0.03) {
-        if (this.muted) return;
-        try {
-          this.init();
-          if (!this.ctx || this.ctx.state !== "running") return;
-          const now = this.ctx.currentTime;
-
-          const carrier = this.ctx.createOscillator();
-          const overtone = this.ctx.createOscillator();
-          const env = this.ctx.createGain();
-          const overEnv = this.ctx.createGain();
-
-          carrier.type = "sine";
-          carrier.frequency.setValueAtTime(freq, now);
-
-          overtone.type = "triangle";
-          overtone.frequency.setValueAtTime(freq * 2.004, now);
-
-          env.gain.setValueAtTime(0.00001, now);
-          env.gain.linearRampToValueAtTime(peakGain, now + 0.02);
-          env.gain.exponentialRampToValueAtTime(0.00004, now + duration);
-
-          overEnv.gain.setValueAtTime(0.00001, now);
-          overEnv.gain.linearRampToValueAtTime(peakGain * 0.35, now + 0.015);
-          overEnv.gain.exponentialRampToValueAtTime(0.00003, now + duration * 0.45);
-
-          carrier.connect(env);
-          overtone.connect(overEnv);
-          overEnv.connect(env);
-
-          env.connect(this.compressor);
-          if (this.reverbNode) env.connect(this.reverbNode);
-
-          carrier.start(now);
-          overtone.start(now);
-          carrier.stop(now + duration + 0.04);
-          overtone.stop(now + duration + 0.04);
-        } catch (e) {}
-      },
-
       playDarkPad(freqs, duration = 1.5, peakGain = 0.055, cutoffMax = 950) {
         this.playSuspenseStrings(freqs, duration, peakGain, cutoffMax);
       },
 
-      // Pulso mecânico de pêndulo e engrenagem
       playClockPulse(freq = 120, volume = 0.04, lengthSec = 0.11) {
         if (this.muted) return;
         try {
@@ -3188,7 +3132,6 @@
         } catch (e) {}
       },
 
-      // Estalo metálico curto (para clique de botão e travas)
       playBrassTransient(freq = 900, duration = 0.045, volume = 0.045) {
         if (this.muted || !this.ctx || !this.noiseBuffer || this.ctx.state !== "running") return;
         try {
@@ -3215,60 +3158,54 @@
       },
 
       playClick() {
-        if (this.playMp3Sfx("clique")) return;
         this.playBrassTransient(1150, 0.04, 0.05);
         this.playClockPulse(280, 0.04, 0.055);
       },
 
       playCorrect() {
-        if (this.playMp3Sfx("acerto")) return;
         this.playBrassTransient(1400, 0.06, 0.06);
-        this.playVaultChime(293.66, 1.3, 0.055);
+        this.playMusicBoxSuspense(293.66, 1.3, 0.055);
         setTimeout(() => {
-          this.playVaultChime(440.00, 1.5, 0.06);
+          this.playMusicBoxSuspense(440.00, 1.5, 0.06);
           this.playSuspenseStrings([293.66, 369.99, 440.00], 1.3, 0.05, 1500);
         }, 120);
         setTimeout(() => {
-          this.playVaultChime(587.33, 1.8, 0.065);
+          this.playMusicBoxSuspense(587.33, 1.8, 0.065);
         }, 250);
       },
 
       playPhaseUnlock() {
-        if (this.playMp3Sfx("fase")) return;
         this.playBrassTransient(700, 0.14, 0.08);
         this.playClockPulse(130, 0.07, 0.18);
         this.playSuspenseStrings([146.83, 220.00, 293.66, 440.00], 2.1, 0.072, 1650);
         setTimeout(() => {
-          this.playVaultChime(587.33, 2.2, 0.065);
+          this.playMusicBoxSuspense(587.33, 2.2, 0.065);
           this.playSuspenseStrings([185.00, 293.66, 440.00, 587.33], 2.4, 0.075, 1950);
         }, 220);
       },
 
       playWrong() {
-        if (this.playMp3Sfx("erro")) return;
         this.playBrassTransient(420, 0.16, 0.09);
         this.playClockPulse(82, 0.075, 0.22);
         this.playSuspenseStrings([73.42, 77.78, 103.83, 146.83], 1.4, 0.072, 520);
       },
 
       playVictory() {
-        if (this.playMp3Sfx("vitoria")) return;
         this.playSuspenseStrings([146.83, 220.00, 293.66, 369.99, 440.00], 2.2, 0.078, 1750);
-        this.playVaultChime(587.33, 2.4, 0.06);
+        this.playMusicBoxSuspense(587.33, 2.4, 0.06);
         setTimeout(() => {
           this.playSuspenseStrings([185.00, 293.66, 369.99, 440.00, 587.33], 3.0, 0.085, 2100);
-          this.playVaultChime(880.00, 2.8, 0.065);
+          this.playMusicBoxSuspense(880.00, 2.8, 0.065);
         }, 420);
       },
 
       playDefeat() {
-        if (this.playMp3Sfx("derrota")) return;
         this.playBrassTransient(300, 0.22, 0.09);
         this.playClockPulse(75, 0.075, 0.25);
         this.playSuspenseStrings([73.42, 87.31, 110.00], 1.7, 0.065, 420);
         setTimeout(() => {
           this.playSuspenseStrings([36.71, 55.00, 77.78], 2.6, 0.072, 310);
-          this.playVaultChime(293.66, 2.4, 0.045);
+          this.playMusicBoxSuspense(293.66, 2.4, 0.045);
         }, 480);
       },
 
@@ -3280,15 +3217,12 @@
         } catch (e) {}
       },
 
-      // Impacto cinematográfico ao clicar em "Abrir as Portas do Cofre"
       playSafeIntroPlunge() {
         try {
           if (this.muted) return;
           this.init();
-          if (this.playMp3Sfx("abertura")) return;
           const runPlunge = () => {
             const now = this.ctx.currentTime;
-            // Sub-drop grave cinematográfico (95 Hz -> 28 Hz)
             const sub = this.ctx.createOscillator();
             const subEnv = this.ctx.createGain();
             sub.type = "sine";
@@ -3305,8 +3239,8 @@
             sub.stop(now + 1.65);
 
             this.playBrassTransient(520, 0.24, 0.10);
-            this.playSuspenseStrings([36.71, 73.42, 110.00, 155.56, 220.00], 2.8, 0.085, 1450);
-            this.playVaultChime(440.00, 2.2, 0.05);
+            this.playSuspenseStrings([73.42, 110.00, 155.56, 220.00], 2.8, 0.085, 1450);
+            this.playMusicBoxSuspense(587.33, 2.2, 0.055);
           };
           if (this.ctx && this.ctx.state === "running") {
             runPlunge();
@@ -3317,7 +3251,7 @@
       }
     };
 
-    // Inicia automaticamente a música de suspense desde o Prólogo na primeira interação
+    // Inicia automaticamente o tema de suspense assim que houver a primeira interação na página
     (function iniciarMusicaPrologo() {
       const ativar = () => {
         if (SoundEngine.muted || SoundEngine.musicPlaying) return;
@@ -4635,6 +4569,7 @@
           target.classList.add("screen-entering");
           if (screenId === "start-screen") {
             target.classList.add("stagger-revealed");
+            SoundEngine.setChamberIntensity(0);
           }
         }
 
@@ -4772,6 +4707,7 @@
       setTimeout(() => {
         modal.classList.add("hidden");
         closingPhaseTransition = false;
+        SoundEngine.setChamberIntensity(gameState.currentPhase);
         loadQuestion();
       }, 240);
     }
