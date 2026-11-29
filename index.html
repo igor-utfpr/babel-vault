@@ -258,6 +258,13 @@
       opacity: 1;
     }
 
+    /*!-- Botão de Som do Prólogo no Topo Esquerdo (z-index: 10005) --*/
+    <button id="btn-prologue-sound" type="button" onclick="SoundEngine.handlePrologueSoundButton(event)"
+      style="position: fixed; top: 16px; left: 16px; z-index: 10005; touch-action: manipulation;"
+      class="px-3.5 py-2 rounded-full border border-brass/50 bg-obsidian/85 text-brasslight font-mono text-xs flex items-center gap-1.5 shadow-lg backdrop-blur-md cursor-pointer">
+      <span id="prologue-sound-icon">🔇</span>
+      <span id="prologue-sound-text">Ativar Som</span>
+    </button>
     /* Botão Pular Prólogo fixo no topo direito (z-index: 10005, touch-action: manipulation) */
     #btn-skip-intro {
       position: fixed;
@@ -2646,7 +2653,7 @@
 
         const registerBgm = (key, path) => {
           if (!path) return;
-          this.bgmTracks[key] = new Howl({
+          const track = new Howl({
             src: [path],
             loop: true,
             volume: 0,
@@ -2658,12 +2665,44 @@
                 this.setChamberIntensity(this.currentIntensity);
               }
             },
+            onplayerror: () => {
+              // Se o navegador bloqueou autoplay antes do clique, retoma assim que desbloquear
+              track.once("unlock", () => {
+                if (this.musicPlaying && !this.muted) {
+                  const expectedKey = this.currentIntensity === 0 ? "menu" : "camaras";
+                  if (expectedKey === key) {
+                    const targetVol = this.CHAMBER_VOLUMES[this.currentIntensity] ?? 0.50;
+                    track.mute(false);
+                    track.play();
+                    track.fade(0, targetVol, 700);
+                    this.activeTrackKey = key;
+                    this.updateSoundLabels();
+                  }
+                }
+              });
+            },
             onloaderror: () => {
               this.bgmFailed[key] = true;
             }
           });
+          this.bgmTracks[key] = track;
         };
 
+        registerBgm("menu", this.ARQUIVOS_MP3.musicaMenu);
+        registerBgm("camaras", this.ARQUIVOS_MP3.musicaCamaras);
+
+        Object.entries(this.ARQUIVOS_MP3.efeitos).forEach(([key, path]) => {
+          if (!path) return;
+          this.sfxTracks[key] = new Howl({
+            src: [path],
+            volume: 0.72,
+            preload: true,
+            onloaderror: () => {
+              this.sfxFailed[key] = true;
+            }
+          });
+        });
+      },
         registerBgm("menu", this.ARQUIVOS_MP3.musicaMenu);
         registerBgm("camaras", this.ARQUIVOS_MP3.musicaCamaras);
 
@@ -2757,22 +2796,40 @@
         if (hudIcon) hudIcon.textContent = this.muted ? "🔇" : "🔊";
         const startLabel = document.getElementById("start-sound-label");
         if (startLabel) startLabel.textContent = this.muted ? "🔇 Som Mudo" : "🔊 Som Ativo";
+
+        const prolIcon = document.getElementById("prologue-sound-icon");
+        const prolText = document.getElementById("prologue-sound-text");
+        if (prolIcon && prolText) {
+          if (this.muted) {
+            prolIcon.textContent = "🔇";
+            prolText.textContent = "Som Mudo";
+          } else if (this.musicPlaying && this.isAudioUnlocked()) {
+            prolIcon.textContent = "🔊";
+            prolText.textContent = "Som do Prólogo";
+          } else {
+            prolIcon.textContent = "🔇";
+            prolText.textContent = "Ativar Som";
+          }
+        }
       },
 
-      toggleMute() {
+      isAudioUnlocked() {
+        const howlerRunning = typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "running";
+        const webAudioRunning = this.ctx && this.ctx.state === "running";
+        return Boolean(howlerRunning || webAudioRunning);
+      },
+
+      handlePrologueSoundButton(event) {
+        if (event) event.stopPropagation();
         this.init();
-        this.muted = !this.muted;
+        if (!this.isAudioUnlocked() || !this.musicPlaying) {
+          this.muted = false;
+          this.setChamberIntensity(0);
+          this.startMusic();
+        } else {
+          this.toggleMute();
+        }
         this.updateSoundLabels();
-
-        if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.04);
-        }
-        Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(this.muted); });
-        Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(this.muted); });
-
-        if (this.muted && this.musicPlaying) {
-          this.stopMusic();
-        }
       },
 
       toggleMusic() {
@@ -3256,21 +3313,43 @@
       }
     };
 
-    // Inicia automaticamente a música do menu na primeira interação
+   // Inicia automaticamente a música no Prólogo e garante desbloqueio no 1º gesto sem perder eventos
     (function iniciarMusicaPrologo() {
-      const ativar = () => {
-        if (SoundEngine.muted || SoundEngine.musicPlaying) return;
+      const eventos = ["click", "touchstart", "pointerdown", "keydown"];
+
+      const tentarIniciar = () => {
+        if (SoundEngine.muted) return;
         SoundEngine.init();
-        if (typeof gameState !== "undefined" && gameState.status === "playing") {
-          SoundEngine.setChamberIntensity(gameState.currentPhase || 1);
-        } else {
-          SoundEngine.setChamberIntensity(0);
+
+        if (typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "suspended") {
+          Howler.ctx.resume().catch(() => {});
         }
-        SoundEngine.startMusic();
+        if (SoundEngine.ctx && SoundEngine.ctx.state === "suspended") {
+          SoundEngine.ctx.resume().catch(() => {});
+        }
+
+        const nivelAlvo = (typeof gameState !== "undefined" && gameState.status === "playing")
+          ? (gameState.currentPhase || 1)
+          : 0;
+
+        if (!SoundEngine.musicPlaying) {
+          SoundEngine.currentIntensity = nivelAlvo;
+          SoundEngine.startMusic();
+        } else {
+          SoundEngine.setChamberIntensity(nivelAlvo);
+        }
+
+        SoundEngine.updateSoundLabels();
+
+        // Só remove os ouvintes depois que o navegador realmente liberou o áudio
+        if (SoundEngine.musicPlaying && SoundEngine.isAudioUnlocked()) {
+          eventos.forEach((evt) => document.removeEventListener(evt, tentarIniciar));
+        }
       };
-      window.addEventListener("DOMContentLoaded", ativar, { once: true });
-      ["pointerdown", "keydown"].forEach((evt) => {
-        document.addEventListener(evt, ativar, { once: true, passive: true });
+
+      window.addEventListener("DOMContentLoaded", tentarIniciar, { once: true });
+      eventos.forEach((evt) => {
+        document.addEventListener(evt, tentarIniciar, { passive: true });
       });
     })();
     /* ==========================================================================
