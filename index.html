@@ -2524,18 +2524,12 @@
     };
 
    /* ==========================================================================
-       3. MOTOR SONORO — TEMA DO MENU (MP3) + TRILHA DAS CÂMARAS (WEB AUDIO)
+       3. MOTOR SONORO — TEMA DO MENU + TRILHA CRESCENTE DAS CÂMARAS
        ========================================================================== */
     const SoundEngine = {
       ARQUIVOS_MP3: {
-        musicaMenu: "./audio/suspense.mp3",
-        musicaCamaras: {
-          1: "./audio/camara1.mp3",
-          2: "./audio/camara2.mp3",
-          3: "./audio/camara3.mp3",
-          4: "./audio/camara4.mp3",
-          5: "./audio/camara5.mp3"
-        },
+        musicaMenu: "./audio/suspense.mp3",     // Toca no Menu Principal
+        musicaCamaras: "./audio/camaras.mp3",   // Toca nas Câmaras I a V (volume crescente)
         efeitos: {
           abertura: "./audio/abertura.mp3",
           clique: "./audio/clique.mp3",
@@ -2545,6 +2539,16 @@
           vitoria: "./audio/vitoria.mp3",
           derrota: "./audio/derrota.mp3"
         }
+      },
+
+      // Volume progressivo: sobe suavemente da Câmara I até a Câmara V
+      CHAMBER_VOLUMES: {
+        0: 0.50, // Menu Principal
+        1: 0.28, // Câmara I (início mais baixo e misterioso)
+        2: 0.42, // Câmara II
+        3: 0.56, // Câmara III
+        4: 0.72, // Câmara IV
+        5: 0.88  // Câmara V (volume máximo no clímax)
       },
 
       ctx: null,
@@ -2568,141 +2572,71 @@
       sfxTracks: {},
       sfxFailed: {},
 
-      // Nível 0 = Menu Inicial (espelha o tema enviado em Ré menor caso o MP3 ainda carregue)
-      // Níveis 1..5 = Câmaras do Cofre (relógio mecânico e tensão progressiva)
+      // Reserva em Web Audio API (caso o MP3 ainda esteja carregando ou rode offline)
       DARK_PROFILES: {
         0: {
           mode: "menu_theme",
-          droneFreq: 73.42,      // D2
-          fifthFreq: 110.00,     // A2
-          subFreq: 36.71,        // D1
-          filter: 240,
-          droneGain: 0.048,
-          subGain: 0.045,
-          chordMs: 5850,         // ~82 BPM (2 compassos por acorde)
-          cutoff: 1250,
-          chordGain: 0.062,
-          tickMs: 366,           // Pulso de colcheia no baixo sintetizado
-          arpMs: 1463,           // Motivo de piano/sino sombrio
+          droneFreq: 73.42, fifthFreq: 110.00, subFreq: 36.71,
+          filter: 240, droneGain: 0.048, subGain: 0.045,
+          chordMs: 5850, cutoff: 1250, chordGain: 0.062,
+          tickMs: 366, arpMs: 1463,
           arpNotes: [440.00, 466.16, 392.00, 349.23, 329.63, 293.66, 220.00, 293.66],
           chords: [
-            [146.83, 220.00, 293.66, 349.23], // Dm
-            [116.54, 174.61, 233.08, 293.66], // Bb
-            [98.00, 146.83, 196.00, 233.08],  // Gm
-            [110.00, 164.81, 220.00, 277.18]  // A
+            [146.83, 220.00, 293.66, 349.23],
+            [116.54, 174.61, 233.08, 293.66],
+            [98.00, 146.83, 196.00, 233.08],
+            [110.00, 164.81, 220.00, 277.18]
           ]
         },
         1: {
-          mode: "chamber",
-          droneFreq: 55.00,
-          fifthFreq: 82.41,
-          subFreq: 27.50,
-          filter: 185,
-          droneGain: 0.056,
-          subGain: 0.045,
-          chordMs: 4600,
-          cutoff: 640,
-          chordGain: 0.048,
-          tickMs: 1000,
-          tickFreq: 115,
-          tickVol: 0.042,
-          arpMs: 0,
-          chords: [
-            [110.00, 130.81, 164.81, 246.94],
-            [98.00, 146.83, 174.61, 233.08],
-            [87.31, 130.81, 164.81, 220.00],
-            [82.41, 123.47, 164.81, 207.65]
-          ]
+          mode: "chamber_box",
+          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
+          filter: 185, droneGain: 0.036, subGain: 0.032,
+          chordMs: 4600, cutoff: 640, chordGain: 0.034,
+          tickMs: 1000, tickFreq: 115, tickVol: 0.028,
+          arpMs: 920, arpGain: 0.032,
+          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
+          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
         },
         2: {
-          mode: "chamber",
-          droneFreq: 55.00,
-          fifthFreq: 82.41,
-          subFreq: 27.50,
-          filter: 225,
-          droneGain: 0.062,
-          subGain: 0.048,
-          chordMs: 4000,
-          cutoff: 780,
-          chordGain: 0.054,
-          tickMs: 620,
-          tickFreq: 126,
-          tickVol: 0.046,
-          arpMs: 0,
-          chords: [
-            [110.00, 130.81, 174.61, 246.94],
-            [87.31, 130.81, 174.61, 233.08],
-            [98.00, 146.83, 185.00, 246.94],
-            [82.41, 130.81, 164.81, 233.08]
-          ]
+          mode: "chamber_box",
+          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
+          filter: 225, droneGain: 0.048, subGain: 0.042,
+          chordMs: 4100, cutoff: 780, chordGain: 0.044,
+          tickMs: 780, tickFreq: 124, tickVol: 0.036,
+          arpMs: 820, arpGain: 0.044,
+          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
+          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
         },
         3: {
-          mode: "chamber",
-          droneFreq: 55.00,
-          fifthFreq: 82.41,
-          subFreq: 27.50,
-          filter: 275,
-          droneGain: 0.068,
-          subGain: 0.052,
-          chordMs: 3500,
-          cutoff: 960,
-          chordGain: 0.060,
-          tickMs: 500,
-          tickFreq: 138,
-          tickVol: 0.050,
-          arpMs: 0,
-          chords: [
-            [110.00, 164.81, 220.00, 261.63],
-            [87.31, 130.81, 196.00, 233.08],
-            [73.42, 146.83, 174.61, 233.08],
-            [82.41, 164.81, 207.65, 246.94]
-          ]
+          mode: "chamber_box",
+          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
+          filter: 275, droneGain: 0.060, subGain: 0.052,
+          chordMs: 3600, cutoff: 960, chordGain: 0.054,
+          tickMs: 640, tickFreq: 134, tickVol: 0.045,
+          arpMs: 720, arpGain: 0.056,
+          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
+          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
         },
         4: {
-          mode: "chamber",
-          droneFreq: 55.00,
-          fifthFreq: 82.41,
-          subFreq: 27.50,
-          filter: 340,
-          droneGain: 0.074,
-          subGain: 0.056,
-          chordMs: 3000,
-          cutoff: 1180,
-          chordGain: 0.064,
-          tickMs: 450,
-          tickFreq: 150,
-          tickVol: 0.054,
-          arpMs: 650,
-          arpNotes: [440.00, 523.25, 659.25, 698.46, 659.25, 523.25],
-          chords: [
-            [110.00, 164.81, 233.08, 329.63],
-            [87.31, 130.81, 196.00, 293.66],
-            [73.42, 146.83, 207.65, 293.66],
-            [82.41, 164.81, 207.65, 311.13]
-          ]
+          mode: "chamber_box",
+          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
+          filter: 340, droneGain: 0.072, subGain: 0.062,
+          chordMs: 3100, cutoff: 1180, chordGain: 0.064,
+          tickMs: 520, tickFreq: 146, tickVol: 0.054,
+          arpMs: 620, arpGain: 0.068,
+          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
+          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
         },
         5: {
-          mode: "chamber",
-          droneFreq: 55.00,
-          fifthFreq: 82.41,
-          subFreq: 27.50,
-          filter: 420,
-          droneGain: 0.082,
-          subGain: 0.062,
-          chordMs: 2600,
-          cutoff: 1450,
-          chordGain: 0.070,
-          tickMs: 360,
-          tickFreq: 165,
-          tickVol: 0.060,
-          arpMs: 360,
-          arpNotes: [440.00, 466.16, 659.25, 880.00, 932.33, 880.00, 659.25, 466.16],
-          chords: [
-            [110.00, 164.81, 233.08, 329.63],
-            [87.31, 130.81, 196.00, 311.13],
-            [73.42, 110.00, 174.61, 261.63],
-            [82.41, 123.47, 164.81, 246.94]
-          ]
+          mode: "chamber_box",
+          droneFreq: 55.00, fifthFreq: 82.41, subFreq: 27.50,
+          filter: 420, droneGain: 0.085, subGain: 0.072,
+          chordMs: 2700, cutoff: 1450, chordGain: 0.075,
+          tickMs: 420, tickFreq: 160, tickVol: 0.064,
+          arpMs: 520, arpGain: 0.080,
+          arpNotes: [329.63, 493.88, 523.25, 493.88, 392.00, 329.63],
+          chords: [[164.81, 246.94, 329.63], [130.81, 196.00, 293.66], [146.83, 220.00, 293.66], [123.47, 185.00, 246.94]]
         }
       },
 
@@ -2718,8 +2652,9 @@
             volume: 0,
             preload: true,
             onload: () => {
-              // Se o jogador já estiver no menu e o MP3 terminar de baixar, entra suavemente
-              if (this.musicPlaying && !this.muted && String(this.currentIntensity) === key && this.activeTrackKey !== key) {
+              if (!this.musicPlaying || this.muted) return;
+              const expectedKey = this.currentIntensity === 0 ? "menu" : "camaras";
+              if (expectedKey === key && this.activeTrackKey !== key) {
                 this.setChamberIntensity(this.currentIntensity);
               }
             },
@@ -2729,10 +2664,8 @@
           });
         };
 
-        registerBgm("0", this.ARQUIVOS_MP3.musicaMenu);
-        Object.entries(this.ARQUIVOS_MP3.musicaCamaras).forEach(([phase, path]) => {
-          registerBgm(String(phase), path);
-        });
+        registerBgm("menu", this.ARQUIVOS_MP3.musicaMenu);
+        registerBgm("camaras", this.ARQUIVOS_MP3.musicaCamaras);
 
         Object.entries(this.ARQUIVOS_MP3.efeitos).forEach(([key, path]) => {
           if (!path) return;
@@ -2810,12 +2743,11 @@
         return false;
       },
 
-      // Busca apenas a faixa exata do nível (0 = suspense.mp3 no Menu; 1..5 = câmaras)
       resolveBgmTrack(level) {
-        const key = String(level);
-        const specific = this.bgmTracks[key];
-        if (specific && !this.bgmFailed[key] && specific.state() === "loaded") {
-          return { key, track: specific };
+        const key = level === 0 ? "menu" : "camaras";
+        const track = this.bgmTracks[key];
+        if (track && !this.bgmFailed[key] && track.state() === "loaded") {
+          return { key, track };
         }
         return null;
       },
@@ -2854,6 +2786,8 @@
             if (this.masterGain && this.ctx) {
               this.masterGain.gain.setTargetAtTime(0.92, this.ctx.currentTime, 0.04);
             }
+            Object.values(this.bgmTracks).forEach((t) => { if (t) t.mute(false); });
+            Object.values(this.sfxTracks).forEach((t) => { if (t) t.mute(false); });
           }
           this.startMusic();
         }
@@ -2894,31 +2828,34 @@
         if (!this.musicPlaying || this.muted) return;
 
         const resolved = this.resolveBgmTrack(level);
+        const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.50;
 
-        // Se outro MP3 estava tocando (ex.: saindo do Menu para Câmara I), faz fade-out suave
+        // Faz fade-out na faixa anterior apenas se estiver trocando entre Menu <-> Câmaras
         if (this.activeTrackKey && (!resolved || this.activeTrackKey !== resolved.key)) {
           const prev = this.bgmTracks[this.activeTrackKey];
           if (prev && prev.playing()) {
-            prev.fade(prev.volume(), 0, 700);
-            setTimeout(() => { try { prev.pause(); } catch (e) {} }, 750);
+            prev.fade(prev.volume(), 0, 750);
+            setTimeout(() => { try { prev.pause(); } catch (e) {} }, 800);
           }
           this.activeTrackKey = null;
         }
 
-        // Caso 1: Existe MP3 para este nível (ex.: audio/suspense.mp3 no nível 0)
+        // MP3 ativo: se já estiver tocando nas câmaras, apenas aumenta o volume sem reiniciar a música
         if (resolved) {
           this.stopSynthDrone();
-          const targetVol = level === 0 ? 0.58 : Math.min(0.65, 0.36 + level * 0.045);
+          resolved.track.mute(false);
           if (!resolved.track.playing()) {
-            resolved.track.mute(false);
+            resolved.track.volume(0);
             resolved.track.play();
+            resolved.track.fade(0, targetVol, 950);
+          } else {
+            resolved.track.fade(resolved.track.volume(), targetVol, 1100);
           }
-          resolved.track.fade(resolved.track.volume(), targetVol, 800);
           this.activeTrackKey = resolved.key;
           return;
         }
 
-        // Caso 2: Trilha procedural das câmaras (ou reserva do menu antes do MP3 carregar)
+        // Fallback em Web Audio API (também com volume crescente por câmara)
         if (!this.droneNodes && this.ctx && this.ctx.state === "running") {
           this.startSynthDrone(level);
           return;
@@ -2958,7 +2895,6 @@
             if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
             const step = this.tickStep++;
             if (profile.mode === "menu_theme") {
-              // Pulso de baixo e tique-taque sutil estilo a música enviada
               const bassRoots = [73.42, 58.27, 49.00, 55.00];
               const root = bassRoots[Math.floor(step / 16) % bassRoots.length];
               this.playClockPulse(step % 2 === 0 ? root : root * 2, step % 4 === 0 ? 0.048 : 0.028, 0.14);
@@ -2977,7 +2913,8 @@
           const playMelodicNote = () => {
             if (!this.musicPlaying || this.muted || (typeof gameState !== "undefined" && gameState.isPaused)) return;
             const note = profile.arpNotes[this.arpStep++ % profile.arpNotes.length];
-            this.playMusicBoxSuspense(note, profile.mode === "menu_theme" ? 2.2 : 1.1, 0.045);
+            const gain = profile.arpGain || 0.045;
+            this.playMusicBoxSuspense(note, profile.mode === "menu_theme" ? 2.2 : 1.35, gain);
           };
           setTimeout(playMelodicNote, 300);
           this.arpInterval = setInterval(playMelodicNote, profile.arpMs);
@@ -3056,8 +2993,9 @@
           const icon = document.getElementById("icon-music");
           if (icon) icon.textContent = "🎶";
 
-          const targetVol = level === 0 ? 0.58 : Math.min(0.65, 0.36 + level * 0.045);
+          const targetVol = this.CHAMBER_VOLUMES[level] ?? 0.50;
           resolved.track.mute(false);
+          resolved.track.volume(0);
           resolved.track.play();
           resolved.track.fade(0, targetVol, 900);
           this.activeTrackKey = resolved.key;
