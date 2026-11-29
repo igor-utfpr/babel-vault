@@ -2725,10 +2725,34 @@
         return false;
       },
 
+      isAudioUnlocked() {
+        const howlerRunning = typeof Howler !== "undefined" && Howler.ctx && Howler.ctx.state === "running";
+        const webAudioRunning = this.ctx && this.ctx.state === "running";
+        return Boolean(howlerRunning || webAudioRunning);
+      },
+
+      playMp3Sfx(key) {
+        const track = this.sfxTracks[key];
+        if (track && !this.sfxFailed[key] && track.state() === "loaded") {
+          track.mute(this.muted);
+          track.play();
+          return true;
+        }
+        return false;
+      },
+
+      resolveBgmTrack(level) {
+        const key = level === 0 ? "menu" : "camaras";
+        const track = this.bgmTracks[key];
+        if (track && !this.bgmFailed[key] && track.state() === "loaded") {
+          return { key, track };
+        }
+        return null;
+      },
+
       updateSoundLabels() {
         const hudIcon = document.getElementById("icon-sfx");
         if (hudIcon) hudIcon.textContent = this.muted ? "🔇" : "🔊";
-
         const startLabel = document.getElementById("start-sound-label");
         if (startLabel) startLabel.textContent = this.muted ? "🔇 Som Mudo" : "🔊 Som Ativo";
 
