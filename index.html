@@ -1060,53 +1060,120 @@
           </p>
         </div>
 
-        <!-- Cards das 5 Câmaras / Selos -->
-        <div class="stagger-item stagger-delay-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 mb-7 text-left">
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE I • FÁCIL</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-emeraldseal/15 text-emeraldseal border border-emeraldseal/30">1 acerto</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Câmara da Ampulheta</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Princípio Fundamental da Contagem • 20 questões</p>
-          </div>
+        <!-- Cards das 5 Câmaras / Selos (Alinhamento Simétrico em 3 Zonas) -->
+<div class="stagger-item stagger-delay-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-7 text-left items-stretch">
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE II • BÁSICO</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-cyanbio/15 text-cyanbio border border-cyanbio/30">2 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Galeria dos Pêndulos</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Permutação Simples e com Repetição • 20 questões</p>
-          </div>
+  <!-- FASE I -->
+  <div class="vault-panel-inner rounded-2xl p-4 border border-brass/30 hover:border-emeraldseal/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE I</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emeraldseal/15 text-emeraldseal border border-emeraldseal/35 whitespace-nowrap shrink-0">
+          1 acerto
+        </span>
+      </div>
+      <h3 class="font-display text-sm font-bold text-parchment leading-snug mb-1.5">
+        Câmara da Ampulheta
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Princípio Fundamental da Contagem
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-emeraldseal font-medium">Fácil</span>
+      <span class="text-parchment/55">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE III • INTERM.</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-brass/20 text-brasslight border border-brass/35">2 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Salão das Engrenagens</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Arranjo Simples • 20 questões</p>
-          </div>
+  <!-- FASE II -->
+  <div class="vault-panel-inner rounded-2xl p-4 border border-brass/30 hover:border-cyanbio/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE II</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyanbio/15 text-cyanbio border border-cyanbio/35 whitespace-nowrap shrink-0">
+          2 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-sm font-bold text-parchment leading-snug mb-1.5">
+        Galeria dos Pêndulos
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Permutação Simples e com Repetição
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-cyanbio font-medium">Básico</span>
+      <span class="text-parchment/55">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE IV • AVANÇADO</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">3 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Cúpula Celestial</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Combinação Simples • 20 questões</p>
-          </div>
+  <!-- FASE III -->
+  <div class="vault-panel-inner rounded-2xl p-4 border border-brass/30 hover:border-brasslight/60 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE III</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brass/20 text-brasslight border border-brass/40 whitespace-nowrap shrink-0">
+          2 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-sm font-bold text-parchment leading-snug mb-1.5">
+        Salão das Engrenagens
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Arranjo Simples
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-brasslight font-medium">Intermediário</span>
+      <span class="text-parchment/55">20 questões</span>
+    </div>
+  </div>
 
-          <div class="vault-panel-inner rounded-2xl p-3.5 border border-brass/25 sm:col-span-2 lg:col-span-1">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display text-xs font-bold text-brasslight">FASE V • DIFÍCIL</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-crimsonalert/20 text-crimsonalert border border-crimsonalert/30">4 acertos</span>
-            </div>
-            <p class="text-xs font-bold text-parchment">Santuário do Astrolábio</p>
-            <p class="text-[11px] text-parchment/65 mt-0.5">Integração e Restrições Avançadas • 20 questões</p>
-          </div>
-        </div>
+  <!-- FASE IV -->
+  <div class="vault-panel-inner rounded-2xl p-4 border border-brass/30 hover:border-purple-400/55 transition-colors flex flex-col justify-between h-full">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE IV</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/35 whitespace-nowrap shrink-0">
+          3 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-sm font-bold text-parchment leading-snug mb-1.5">
+        Cúpula Celestial
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Combinação Simples
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-purple-300 font-medium">Avançado</span>
+      <span class="text-parchment/55">20 questões</span>
+    </div>
+  </div>
+
+  <!-- FASE V -->
+  <div class="vault-panel-inner rounded-2xl p-4 border border-brass/30 hover:border-crimsonalert/55 transition-colors flex flex-col justify-between h-full sm:col-span-2 lg:col-span-1">
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="font-display text-xs font-bold tracking-wider text-brasslight whitespace-nowrap">FASE V</span>
+        <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-crimsonalert/20 text-crimsonalert border border-crimsonalert/35 whitespace-nowrap shrink-0">
+          4 acertos
+        </span>
+      </div>
+      <h3 class="font-display text-sm font-bold text-parchment leading-snug mb-1.5">
+        Santuário do Astrolábio
+      </h3>
+      <p class="text-xs text-parchment/70 leading-relaxed">
+        Integração e Restrições Avançadas
+      </p>
+    </div>
+    <div class="pt-2.5 mt-3 border-t border-brass/15 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-crimsonalert font-medium">Difícil</span>
+      <span class="text-parchment/55">20 questões</span>
+    </div>
+  </div>
+
+</div>
 
         <!-- Regras Rápidas -->
         <div class="stagger-item stagger-delay-4 flex flex-wrap items-center justify-center gap-3 sm:gap-7 text-xs text-parchment/80 mb-7 font-mono">
